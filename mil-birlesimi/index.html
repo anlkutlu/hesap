@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mil Birleşimi Hesabı · Anıl Kutlu</title>
+<meta name="description" content="Mil (pim) ile bağlanan çekme elemanında net alanda kopma, kesme kopması, ezilme, kayıpsız kesit akması ve mil kesmesi kontrolleri. AISC 360-16 D5, J7 / ÇYY 2016 (YDKT-GKT).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ortak.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
+  <h1>Çekme elemanında mil birleşimi</h1>
+  <p>Mil (pim) ile bağlanan çekme elemanında net alanda kopma, kesme kopması, ezilme, kayıpsız kesit akması ve mil kesmesi kontrolleri. AISC 360-16 D5, J7 / ÇYY 2016 (YDKT-GKT).</p>
+  <nav id="toolnav" aria-label="Hesap araçları"></nav>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Tasarım yöntemi</legend>
+    <div class="seg" role="radiogroup" aria-label="Tasarım yöntemi">
+      <label><input type="radio" name="method" value="LRFD" checked><span>YDKT (LRFD)</span></label>
+      <label><input type="radio" name="method" value="ASD"><span>GKT (ASD)</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Mil</legend>
+    <div class="row">
+      <label><b>Mil çapı d (mm)</b><input id="d" type="number" min="10" step="1" value="40"></label>
+      <label><b>Delik çapı d<sub>h</sub> (mm)</b><input id="dh" type="number" min="10" step="0.5" value="41"></label>
+      <label><b>Mil malzemesi</b><select id="pm"><option value="355,490">S355 (F<sub>u</sub> 490)</option><option value="430,650" selected>C45 / 42CrMo4 sınıfı (F<sub>u</sub> 650)</option><option value="640,800">8.8 (F<sub>u</sub> 800)</option></select></label>
+      <label><b>Mil kesme düzlemi</b><select id="ns"><option>1</option><option selected>2</option></select></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Çekme elemanı (levha)</legend>
+    <div class="row">
+      <label><b>Kalınlık t (mm)</b><input id="t" type="number" min="1" step="1" value="20"></label>
+      <label><b>Genişlik w (mm)</b><input id="w" type="number" min="1" step="1" value="160"></label>
+      <label><b>Uç mesafesi a (mm)</b><input id="a" type="number" min="0" step="1" value="80"></label>
+      <label><b>Levha çeliği</b><select id="st"><option value="235,360">S235</option><option value="275,430">S275</option><option value="355,490" selected>S355</option></select></label>
+    </div>
+    <p class="hint">a: delik kenarından levha ucuna, yük doğrultusunda en kısa mesafe.</p>
+  </fieldset>
+
+  <fieldset><legend>Çekme kuvveti</legend>
+    <div class="row">
+      <label><b>P (kN)</b><input id="P" type="number" min="0" step="5" value="350"></label>
+    </div>
+    <p class="hint" id="loadHint"></p>
+  </fieldset>
+</form>
+
+<section class="right" aria-live="polite">
+  <div class="fig"><svg id="sv" role="img" aria-label="Mil birleşimli levha ucu"></svg></div>
+  <div class="verdict">
+    <div><div class="lab">En büyük kullanım oranı</div><div class="big" id="big">–</div></div>
+    <span class="pill" id="pill">–</span>
+  </div>
+  <div class="lab" id="gov"></div>
+  <ul class="checks" id="checks"></ul>
+  <div id="warns"></div>
+  <div class="btns"><button type="button" id="copy">Hesap özetini kopyala</button><button type="button" class="ghost" id="reset">Örnek değerlere dön</button></div>
+</section>
+</div></main>
+
+<section class="band detail"><div class="wrap">
+  <h2>Ayrıntılı hesap</h2>
+  <p class="note" id="basis"></p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Kontrol</th><th>Bağıntı</th><th>Etki</th><th>Dayanım</th><th>Oran</th></tr></thead><tbody></tbody></table></div>
+  <div id="geowrap"><h2 style="margin-top:32px;font-size:24px">Boyut ve mesafe kontrolü</h2>
+  <div class="scroll"><table class="stack" id="geo"><thead><tr><th>Ölçü</th><th>Değer</th><th>Sınır</th><th>Durum</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="note">Levha başına tek kalınlık dikkate alınır; çatal (çift levha) tarafı ayrıca kontrol edilmelidir. Mil eğilmesi ve mil çekme/ezilme dayanımı hesaba katılmamıştır. Mil kesmesi AISC J3 yaklaşımıyla (0,6·F<sub>u</sub>) alınmıştır. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
+</div></footer>
+
+<script src="/ortak.js"></script>
+<script>
+{
+const {$,f1,f2,v,radio}=AK;
+const pair=id=>$(id).value.split(',').map(Number);
+AK.init({key:'mil',
+ prep:()=>{$('loadHint').textContent=radio('method')==='LRFD'?'YDKT: arttırılmış (faktörlü) çekme kuvveti.':'GKT: servis yükü kombinasyonundan çekme kuvveti.'},
+ read:()=>{const [Fy,Fu]=pair('st'),[Fyp,Fup]=pair('pm');
+  return{method:radio('method'),d:v('d'),dh:v('dh'),Fyp,Fup,ns:v('ns'),t:v('t'),w:v('w'),a:v('a'),Fy,Fu,P:v('P'),pm:$('pm').selectedOptions[0].textContent}},
+ calc:I=>{
+  const L=I.method==='LRFD',r75=x=>L?0.75*x:x/2.0,r90=x=>L?0.90*x:x/1.67;
+  const side=(I.w-I.dh)/2,beff=Math.max(0,Math.min(2*I.t+16,side));
+  const Pt=r75(I.Fu*2*I.t*beff)/1000;
+  const Asf=2*I.t*(I.a+I.d/2),Pv=r75(0.6*I.Fu*Asf)/1000;
+  const Pb=r75(1.8*I.Fy*I.t*I.d)/1000;
+  const Py=r90(I.Fy*I.w*I.t)/1000;
+  const Ap=Math.PI*I.d*I.d/4,Pp=r75(0.6*I.Fup*Ap*I.ns)/1000;
+  const R=[
+   ['Net alanda çekme kopması',`P<sub>n</sub> = F<sub>u</sub>·2·t·b<sub>e</sub>; b<sub>e</sub> = min(2t + 16; (w − d<sub>h</sub>)/2) = ${f1(beff)} mm`,I.P,Pt,'kN'],
+   ['Kesme kopması',`P<sub>n</sub> = 0,6·F<sub>u</sub>·A<sub>sf</sub>; A<sub>sf</sub> = 2t(a + d/2) = ${f1(Asf)} mm²`,I.P,Pv,'kN'],
+   ['Ezilme (izdüşüm alanı)',`R<sub>n</sub> = 1,8·F<sub>y</sub>·A<sub>pb</sub>; A<sub>pb</sub> = t·d = ${f1(I.t*I.d)} mm²`,I.P,Pb,'kN'],
+   ['Kayıpsız kesitte akma',`P<sub>n</sub> = F<sub>y</sub>·A<sub>g</sub>; A<sub>g</sub> = w·t = ${f1(I.w*I.t)} mm²; ${L?'φ = 0,90':'Ω = 1,67'}`,I.P,Py,'kN'],
+   ['Mil kesmesi',`R<sub>n</sub> = 0,6·F<sub>u,mil</sub>·A<sub>mil</sub>·n<sub>s</sub>; A<sub>mil</sub> = ${f1(Ap)} mm²`,I.P,Pp,'kN']];
+  const G=[['Delik çapı d<sub>h</sub>',I.dh,I.d+1,'d + 1 mm','≤'],['Delik çapı d<sub>h</sub>',I.dh,I.d,'d','≥'],['Genişlik w',I.w,2*beff+I.dh,'2b<sub>e</sub> + d<sub>h</sub>','≥'],['Uç mesafesi a',I.a,1.33*beff,'1,33·b<sub>e</sub>','≥']];
+  const W=[];if(side<2*I.t+16)W.push('Delik kenarından levha kenarına mesafe 2t + 16 mm’den küçük: b<sub>e</sub> bu mesafeyle sınırlandı.');
+  const basis=`AISC 360-16 D5.1 (a)–(b), J7, D2; ${L?'YDKT, kopma ve ezilmede φ = 0,75':'GKT, kopma ve ezilmede Ω = 2,00'}. Levha F<sub>y</sub> = ${I.Fy} MPa, F<sub>u</sub> = ${I.Fu} MPa; mil F<sub>u</sub> = ${I.Fup} MPa. Boyut kuralları D5.2: d<sub>h</sub> ≤ d + 1 mm, w ≥ 2b<sub>e</sub> + d, a ≥ 1,33·b<sub>e</sub>; yük doğrultusunda mil ötesindeki köşeler 45° kesilebilir.`;
+  return{R,G,W,basis,gov:`b_e = ${f1(beff)} mm`,beff};
+ },
+ summary:I=>[`AISC 360-16 D5 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
+  `Mil d = ${I.d} mm (${I.pm}), delik ${I.dh} mm, ${I.ns} kesme düzlemi`,
+  `Levha t = ${I.t} mm, w = ${I.w} mm, a = ${I.a} mm, Fy/Fu = ${I.Fy}/${I.Fu} MPa; P = ${I.P} kN`],
+ draw:(I,C)=>{
+  const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const ext=Math.max(I.w*0.9,I.a+I.dh),Lx=I.a+I.dh/2+ext,Ly=I.w,pad=W<520?46:64;
+  const sc=Math.max(0.01,Math.min((W-pad*2-60)/Lx,(H-pad*2)/Ly)),ox=pad+50,oy=(H-Ly*sc)/2,X=x=>ox+x*sc,Y=y=>oy+y*sc;
+  const hx=I.a+I.dh/2,hy=I.w/2;
+  let g=AK.defs();
+  g+=`<rect x="${X(0)+4}" y="${Y(0)+5}" width="${Lx*sc}" height="${Ly*sc}" fill="var(--line)" opacity=".7"/>`;
+  g+=`<rect x="${X(0)}" y="${Y(0)}" width="${Lx*sc}" height="${Ly*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
+  g+=`<line x1="${X(Lx)}" y1="${Y(0)}" x2="${X(Lx)}" y2="${Y(Ly)}" stroke="var(--bg)" stroke-width="3" stroke-dasharray="6 5"/>`;
+  const be=C.beff;
+  g+=`<rect x="${X(hx-I.dh/2)}" y="${Y(hy-I.dh/2-be)}" width="${I.dh*sc}" height="${be*sc}" fill="var(--acc)" opacity=".18"/><rect x="${X(hx-I.dh/2)}" y="${Y(hy+I.dh/2)}" width="${I.dh*sc}" height="${be*sc}" fill="var(--acc)" opacity=".18"/>`;
+  g+=`<circle cx="${X(hx)}" cy="${Y(hy)}" r="${I.dh/2*sc}" fill="var(--bg)" stroke="var(--line)"/><circle cx="${X(hx)}" cy="${Y(hy)}" r="${I.d/2*sc}" fill="var(--bolt)"/><circle cx="${X(hx)-I.d*sc*.15}" cy="${Y(hy)-I.d*sc*.15}" r="${I.d*sc*.18}" fill="#fff" opacity=".22"/>`;
+  g+=AK.dim(X(0),Y(0)-14,X(I.a),Y(0)-14,`a ${I.a}`,X(I.a/2),Y(0)-21);
+  g+=AK.dim(X(0)-14,Y(0),X(0)-14,Y(Ly),`w ${I.w}`,X(0)-20,Y(Ly/2)+4,'end');
+  if(be>0)g+=AK.txt(X(hx+I.dh/2)+6,Y(hy-I.dh/2-be/2)+4,`b_e ${f1(be)}`,{s:12,c:'var(--acc)'});
+  g+=`<line x1="${X(Lx)+8}" y1="${Y(hy)}" x2="${W-10}" y2="${Y(hy)}" stroke="var(--acc)" stroke-width="4" marker-end="url(#la)"/>`+AK.txt(W-10,Y(hy)-12,`P ${I.P}`,{s:15,w:600,c:'var(--acc)',f:'Barlow',a:'end'});
+  g+=AK.txt(X(0),Y(Ly)+24,`Levha t = ${I.t} mm · mil Ø${I.d} · delik Ø${I.dh} · ölçüler mm`);
+  s.innerHTML=g;
+ }});
+}
+</script>
+</body>
+</html>
