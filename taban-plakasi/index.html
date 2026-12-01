@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kolon Taban Plakası ve Ankraj Hesabı · Anıl Kutlu</title>
-<meta name="description" content="Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (GKT-YDKT).">
+<meta name="description" content="Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla; kayma kaması ve harç seçenekli. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (YDKT).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ortak.css">
@@ -13,25 +13,18 @@
 <header class="band"><div class="wrap">
   <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
   <h1>Kolon taban plakası ve ankraj hesabı</h1>
-  <p>Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (GKT-YDKT).</p>
+  <p>Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla; kayma kaması ve harç seçenekli. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (YDKT).</p>
   <nav id="toolnav" aria-label="Hesap araçları"></nav>
 </div></header>
 
 <main class="band"><div class="wrap grid">
 <form id="f" autocomplete="off">
-  <fieldset><legend>Tasarım yöntemi</legend>
-    <div class="seg" role="radiogroup" aria-label="Tasarım yöntemi">
-      <label><input type="radio" name="method" value="LRFD" checked><span>YDKT (LRFD)</span></label>
-      <label><input type="radio" name="method" value="ASD"><span>GKT (ASD)</span></label>
-    </div>
-  </fieldset>
-
   <fieldset><legend>Yükler</legend>
     <div class="row">
       <label><b>Eksenel P (kN)</b><input id="P" type="number" step="10" value="800"></label>
       <label><b>Moment M (kNm)</b><input id="M" type="number" min="0" step="5" value="250"></label>
       <label><b>Kesme V (kN)</b><input id="V" type="number" min="0" step="5" value="50"></label>
-      <label><b>Kesme aktarımı</b><select id="vmode"><option value="anc">Ankrajlar</option><option value="fric">Sürtünme (μ = 0,55)</option></select></label>
+      <label><b>Kesme aktarımı</b><select id="vmode"><option value="anc">Ankrajlar</option><option value="fric">Sürtünme (μ = 0,55)</option><option value="lug">Kayma kaması</option></select></label>
     </div>
     <p class="hint" id="loadHint"></p>
   </fieldset>
@@ -55,6 +48,25 @@
     </div>
   </fieldset>
 
+  <fieldset><legend>Harç (grout)</legend>
+    <div class="row">
+      <label><b>Harç tabakası</b><select id="grout"><option value="1" selected>Var</option><option value="0">Yok</option></select></label>
+      <label><b>Kalınlık t<sub>g</sub> (mm)</b><input id="tg" type="number" min="0" step="5" value="40"></label>
+      <label><b>Harç dayanımı f<sub>g</sub> (MPa)</b><input id="fg" type="number" min="0" step="5" value="60"></label>
+    </div>
+    <p class="hint">Harç varsa ankraj çelik kesme dayanımı 0,8 ile azaltılır (ACI 17.7.1.2.1) ve kayma kamasının kol uzunluğuna eklenir. Önerilen f<sub>g</sub> ≥ 2·f′<sub>c</sub>.</p>
+  </fieldset>
+
+  <fieldset id="lugset"><legend>Kayma kaması</legend>
+    <div class="row">
+      <label><b>Kama genişliği b<sub>sl</sub> (mm)</b><input id="bl" type="number" min="10" step="10" value="200"></label>
+      <label><b>Kama kalınlığı t<sub>sl</sub> (mm)</b><input id="tl" type="number" min="5" step="1" value="25"></label>
+      <label><b>Betona gömme h<sub>ef,sl</sub> (mm)</b><input id="hsl" type="number" min="10" step="10" value="150"></label>
+      <label><b>Kama çeliği</b><select id="fyl"><option value="235">S235</option><option value="275">S275</option><option value="355" selected>S355</option></select></label>
+    </div>
+    <p class="hint">Levha kama, plakanın altında kolon eksenine kaynaklı, kesme doğrultusuna dik. h<sub>ef,sl</sub> harç altındaki beton içindeki boydur. Kama seçildiğinde kesme ankrajlara verilmez.</p>
+  </fieldset>
+
   <fieldset><legend>Ankraj bulonları</legend>
     <div class="row">
       <label><b>Çap</b><select id="da"></select></label>
@@ -64,7 +76,6 @@
       <label><b>Plaka kenarına mesafe e<sub>a</sub> (mm)</b><input id="ea" type="number" min="10" step="5" value="50"></label>
       <label><b>Gömme boyu h<sub>ef</sub> (mm)</b><input id="hef" type="number" min="50" step="10" value="400"></label>
       <label><b>Kesmeyi taşıyan</b><select id="vn"><option value="all">Tüm ankrajlar</option><option value="row">Yalnız bir sıra</option></select></label>
-      <label><b>Harç tabakası</b><select id="grout"><option value="1">Var (V<sub>sa</sub> × 0,8)</option><option value="0">Yok</option></select></label>
     </div>
     <p class="hint">İki sıra ankraj, kolon başlıklarına paralel; başlı (somunlu) dökme ankraj kabul edilir.</p>
   </fieldset>
@@ -115,7 +126,7 @@
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p class="note">Ankraj ve beton kontrolleri ACI 318-19 Bölüm 17 dayanım yöntemiyle yapılır; GKT seçildiğinde ankraj kontrollerinde yükler 1,6 ile çarpılır. Kesme, sürtünme seçilmediyse ankrajlarla aktarılır; kesme takozu bu araçta yoktur. Deprem bölgelerinde ACI 17.10 ek koşulları ayrıca sağlanmalıdır. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p class="note">Tüm kontroller YDKT (LRFD) ile, arttırılmış yüklerle yapılır. Ankraj ve kayma kaması beton kontrolleri ACI 318-19 Bölüm 17 (17.11 kayma kaması). Kama–plaka kaynağı ve plakanın kama etkisiyle yerel eğilmesi ayrıca kontrol edilmelidir. Deprem bölgelerinde ACI 17.10 ek koşulları ayrıca sağlanmalıdır. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
   <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
 </div></footer>
 
@@ -147,15 +158,15 @@ syncProfile();
 const pair=id=>$(id).value.split(',').map(Number);
 const ab=d=>Math.PI*d*d/4;
 
-AK.init({key:'taban2',
+AK.init({key:'taban3',
  prep:()=>{syncProfile();
-  const L=radio('method')==='LRFD';
-  $('loadHint').textContent=(L?'YDKT: arttırılmış (faktörlü) yükler.':'GKT: servis yükü kombinasyonu; ankraj kontrollerinde ×1,6.')+' P: basınç (+), çekme (−).';
+  $('loadHint').textContent='YDKT: arttırılmış (faktörlü) yükler. P: basınç (+), çekme (−).';
+  $('lugset').hidden=$('vmode').value!=='lug';['tg','fg'].forEach(i=>$(i).disabled=$('grout').value!=='1');
   ['rtn','rtd'].forEach(i=>$(i).disabled=$('rt').value!=='1');['rvn','rvd'].forEach(i=>$(i).disabled=$('rv').value!=='1')},
  read:()=>{const fam=$('fam').value,p=fam!=='X'?PROF[fam][$('sz').value]:null,[fya,fua]=pair('ag');
-  return{method:radio('method'),fam,sz:$('sz').value,d:v('dd'),bf:v('bf'),tf:p?p[2]:0.06*v('bf'),tw:p?p[3]:0.035*v('dd'),
+  return{method:'LRFD',fam,sz:$('sz').value,d:v('dd'),bf:v('bf'),tf:p?p[2]:0.06*v('bf'),tw:p?p[3]:0.035*v('dd'),
    N:v('N'),B:v('B'),tp:v('tp'),Fy:v('fy'),P:v('P'),M:Math.abs(v('M')),V:Math.abs(v('V')),vmode:$('vmode').value,
-   da:v('da'),fya,fua,nr:Math.max(1,Math.round(v('nr'))),s:v('s'),ea:v('ea'),hef:v('hef'),vn:$('vn').value,grout:$('grout').value==='1',
+   da:v('da'),fya,fua,nr:Math.max(1,Math.round(v('nr'))),s:v('s'),ea:v('ea'),hef:v('hef'),vn:$('vn').value,grout:$('grout').value==='1',tg:$('grout').value==='1'?v('tg'):0,fg:v('fg'),bl:v('bl'),tl:v('tl'),hsl:v('hsl'),fyl:v('fyl'),
    fc:v('fc'),cracked:$('cr').value==='1',L2:v('L2'),B2:v('B2'),ha:v('ha'),
    rt:$('rt').value==='1',rtn:v('rtn'),rtd:v('rtd'),rv:$('rv').value==='1',rvn:v('rvn'),rvd:v('rvd'),fyr:v('fyr')}},
  calc:I=>{
@@ -222,6 +233,26 @@ AK.init({key:'taban2',
    if(C<=0)W.push('Basınç yok: kesme sürtünmeyle aktarılamaz.');
    Vu=0;
   }
+  if(Vu>0&&I.vmode==='lug'){
+   const Aef=I.bl*I.hsl,A1p=I.B*I.N;
+   const pb=P>0?Math.min(2,1+4*P/(A1p*fc)):P<0?Math.max(0,1+P/((Tall?2*nr:nr)*Ase*futa)):1;
+   const phVbrg=0.65*1.7*fc*Aef*pb;
+   R.push(['Kama, beton ezilmesi',`φV<sub>brg,sl</sub> = 0,65·1,7·f′<sub>c</sub>·A<sub>ef,sl</sub>·ψ<sub>brg,sl</sub>; A<sub>ef,sl</sub> = b<sub>sl</sub>·h<sub>ef,sl</sub> = ${f1(Aef/100)} cm², ψ<sub>brg,sl</sub> = ${f2(pb)} (ACI 17.11.2)`,Vu/1e3,phVbrg/1e3,'kN']);
+   const c1=I.L2/2-I.tl/2,ca2=(I.B2-I.bl)/2,ha=I.ha;
+   const wdt=I.bl+2*Math.max(0,Math.min(ca2,1.5*c1)),dep=Math.min(ha,I.hsl+1.5*c1),AVc=Math.max(0,wdt*dep-I.bl*I.hsl),AVco=4.5*c1*c1;
+   const pedL=ca2>=1.5*c1?1:0.7+0.3*Math.max(0,ca2)/(1.5*c1),pcL=I.cracked?1:1.4,phL=Math.max(1,Math.sqrt(1.5*c1/ha)),VbL=3.7*sq*c1**1.5;
+   const phVcbL=0.70*AVc/AVco*pedL*pcL*phL*VbL;
+   if(I.rv){const As=I.rvn*ab(I.rvd),phVr=0.75*As*I.fyr;
+    R.push(['Kama, ankraj donatısı (kesme)',`φV<sub>n</sub> = 0,75·A<sub>s</sub>·f<sub>y</sub>; ${I.rvn} bacak Ø${I.rvd} · (donatısız kenar kopması: φV<sub>cb,sl</sub> = ${f1(phVcbL/1e3)} kN)`,Vu/1e3,phVr/1e3,'kN'])}
+   else R.push(['Kama, beton kenar kopması',`φV<sub>cb,sl</sub> = 0,70·(A<sub>Vc</sub>/A<sub>Vco</sub>)·ψ<sub>ed,V</sub>·ψ<sub>c,V</sub>·ψ<sub>h,V</sub>·3,7·√f′<sub>c</sub>·c<sub>a1</sub><sup>1,5</sup>; c<sub>a1</sub> = ${f1(c1)} mm, A<sub>Vc</sub> = (b<sub>sl</sub> + 2·1,5c<sub>a1</sub>)(h<sub>ef,sl</sub> + 1,5c<sub>a1</sub>) − b<sub>sl</sub>·h<sub>ef,sl</sub> = ${f1(AVc/100)} cm², ψ<sub>ed</sub> = ${f2(pedL)}, ψ<sub>h</sub> = ${f2(phL)} (ACI 17.11.3)`,Vu/1e3,phVcbL/1e3,'kN']);
+   const phVy=1.0*0.6*I.fyl*I.tl*I.bl;
+   R.push(['Kama, kesme akması',`φR<sub>n</sub> = 1,00·0,6·F<sub>y</sub>·t<sub>sl</sub>·b<sub>sl</sub> (AISC J4.2)`,Vu/1e3,phVy/1e3,'kN']);
+   const arm=I.tg+I.hsl/2,Mu=Vu*arm,phMn=0.9*I.fyl*I.bl*I.tl*I.tl/4;
+   R.push(['Kama, eğilme',`M<sub>u</sub> = V<sub>u</sub>·(t<sub>g</sub> + h<sub>ef,sl</sub>/2), kol = ${f1(arm)} mm; φM<sub>n</sub> = 0,9·F<sub>y</sub>·b<sub>sl</sub>·t<sub>sl</sub>²/4`,Mu/1e6,phMn/1e6,'kNm']);
+   G.push(['Kama gömme – kaide yüksekliği',I.ha,I.hsl+100,'h<sub>ef,sl</sub> + 100','≥'],['Kama genişliği b<sub>sl</sub>',I.bl,I.B,'B','≤']);
+   if(ca2<0)W.push('Kama kaideden geniş.');
+   Vu=0;
+  }
   if(Vu>0){
    const nV=I.vn==='all'?2*nr:nr,Vu1=Vu/nV,phVsa=0.65*0.6*Ase*futa*(I.grout?0.8:1);
    R.push(['Ankraj çeliği, kesme',`φV<sub>sa</sub> = 0,65·0,6·A<sub>se</sub>·f<sub>uta</sub>${I.grout?'·0,8 (harç)':''}; ${nV} ankraj`,Vu1/1e3,phVsa/1e3,'kN/ankraj']);tV.push(Vu1/phVsa);
@@ -244,19 +275,23 @@ AK.init({key:'taban2',
   G.push(['Plaka boyu N',I.N,I.d+2*I.ea+2*da,'d + 2e<sub>a</sub> + 2d<sub>a</sub>','≥'],['Kaide boyu L',I.L2,I.N,'N','≥'],['Kaide eni W',I.B2,I.B,'B','≥']);
   if(nr>1)G.push(['Ankraj aralığı s',I.s,4*da,'4·d<sub>a</sub>','≥']);
   G.push(['Ankraj kenar mesafesi',Math.min(cx,cy),6*da,'6·d<sub>a</sub>, ACI 17.9','≥'],['Kaide yüksekliği h<sub>a</sub>',I.ha,h0+50,'h<sub>ef</sub> + 50','≥'],['Ankraj–plaka kenarı e<sub>a</sub>',I.ea,1.5*da,'1,5·d<sub>a</sub>','≥']);
+  if(I.grout&&I.fg<2*fc)W.push(`Harç dayanımı f<sub>g</sub> = ${I.fg} MPa, önerilen en az 2·f′<sub>c</sub> = ${2*fc} MPa (AISC DG1).`);
+  if(I.grout&&I.tg<25)W.push('Harç kalınlığı 25 mm’den az: yerleştirme için genellikle 25–50 mm önerilir.');
   if(nr>1&&(nr-1)*I.s>I.B-2*I.ea)W.push('Ankraj sırası plaka genişliğine sığmıyor: (n − 1)·s ≤ B − 2e<sub>a</sub> olmalı.');
 
-  const basis=`${mode}. e = M/P = ${isFinite(e)?f1(e)+' mm':'∞'}${P>0?`, e<sub>crit</sub> = N/2 − P/(2q<sub>max</sub>) = ${f1(ecrit)} mm`:''}; f = N/2 − e<sub>a</sub> = ${f1(f)} mm. A₁ = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², √(A₂/A₁) = ${f2(r)}, f<sub>p,max</sub> = ${f2(fpmax)} MPa. m = ${f1(m)} mm, n = ${f1(n)} mm${lam?`, λn′ = ${f1(lam*np)} mm`:''}. Bir sıradaki ankraj çekmesi T = ${f1(T/1e3)} kN${L?'':' (servis)'}${Tall?'; iki sıra da çekmede':''}. Ankraj kontrolleri ACI 318-19 Bölüm 17, ${L?'arttırılmış yüklerle':'servis yükleri × 1,6 ile'}; dökme başlı ankraj, Koşul B (φ = 0,70 beton, 0,75/0,65 çelik). Beton f′<sub>c</sub> = ${fc} MPa, ${I.cracked?'çatlamış':'çatlamamış'} kabul.`;
+  const basis=`${mode}. e = M/P = ${isFinite(e)?f1(e)+' mm':'∞'}${P>0?`, e<sub>crit</sub> = N/2 − P/(2q<sub>max</sub>) = ${f1(ecrit)} mm`:''}; f = N/2 − e<sub>a</sub> = ${f1(f)} mm. A₁ = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², √(A₂/A₁) = ${f2(r)}, f<sub>p,max</sub> = ${f2(fpmax)} MPa. m = ${f1(m)} mm, n = ${f1(n)} mm${lam?`, λn′ = ${f1(lam*np)} mm`:''}. Bir sıradaki ankraj çekmesi T = ${f1(T/1e3)} kN${L?'':' (servis)'}${Tall?'; iki sıra da çekmede':''}. Ankraj kontrolleri ACI 318-19 Bölüm 17, arttırılmış yüklerle; dökme başlı ankraj, Koşul B (φ = 0,70 beton, 0,75/0,65 çelik). Harç: ${I.grout?`var, t<sub>g</sub> = ${I.tg} mm, f<sub>g</sub> = ${I.fg} MPa`:'yok'}. Beton f′<sub>c</sub> = ${fc} MPa, ${I.cracked?'çatlamış':'çatlamamış'} kabul.`;
   return{R,G,W,basis,gov:`${mode.toLocaleLowerCase('tr-TR')}${Nu1>0?`, ankraj başına çekme ${f1(Nu1/1e3)} kN`:', ankrajlarda çekme yok'}, gerekli t = ${f1(tpreq)} mm`,m,n,f,Y,T,Tall};
  },
- summary:I=>[`AISC DG1 / ACI 318-19 Bl.17 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
+ summary:I=>[`AISC DG1 / ACI 318-19 Bl.17 / ÇYY 2016 YDKT`,
   `Kolon ${I.fam==='X'?'özel':I.fam+' '+I.sz}; plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa; P = ${I.P} kN, M = ${I.M} kNm, V = ${I.V} kN`,
   `Ankraj 2×${I.nr} M${I.da} (fu ${I.fua} MPa), hef = ${I.hef} mm, ea = ${I.ea} mm, s = ${I.s} mm; kaide ${I.L2}×${I.B2}×${I.ha} mm, f'c = ${I.fc} MPa`,
-  `Donatı: çekme ${I.rt?I.rtn+' Ø'+I.rtd:'yok'}, kesme ${I.rv?I.rvn+' bacak Ø'+I.rvd:'yok'}`],
+  `Donatı: çekme ${I.rt?I.rtn+' Ø'+I.rtd:'yok'}, kesme ${I.rv?I.rvn+' bacak Ø'+I.rvd:'yok'}; harç ${I.grout?I.tg+' mm':'yok'}; kesme aktarımı: ${I.vmode==='lug'?`kayma kaması ${I.bl}×${I.tl}, gömme ${I.hsl} mm`:I.vmode==='fric'?'sürtünme':'ankrajlar'}`],
  draw:(I,C)=>{
   const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
   const wide=W>=620,gap=wide?24:18,pw=wide?(W-gap)/2:W,ph=wide?H:(H-gap)/2;
-  let g=AK.defs()+`<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--steel)"/></marker>`;
+  const RB='light-dark(#9a4f1c,#e7a06a)',tension=C.T>0||C.Tall,shR=I.rv&&I.V>0&&I.vmode!=='fric',tenR=I.rt&&tension;
+  const xsT=C.Tall?[-C.f,C.f]:[C.f],cov=40,clipx=x=>Math.max(-I.L2/2+cov,Math.min(I.L2/2-cov,x));
+  let g=AK.defs();
   {const ox=0,oy=0,Lx=Math.max(I.L2,I.N),Ly=Math.max(I.B2,I.B),pad=wide?30:26;
    const sc=Math.max(0.01,Math.min((pw-pad*2)/Lx,(ph-82)/Ly)),cx=ox+pw/2,cy=oy+ph/2-4,X=x=>cx+x*sc,Y=y=>cy+y*sc;
    g+=AK.txt(ox+10,oy+20,'Plan',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
@@ -266,39 +301,55 @@ AK.init({key:'taban2',
    if(C.Y>0)g+=`<rect x="${X(-I.N/2)}" y="${Y(-I.B/2)}" width="${Math.min(C.Y,I.N)*sc}" height="${I.B*sc}" fill="var(--acc)" opacity=".16"/>`;
    const d=I.d,b=I.bf,tf=I.tf,tw=I.tw;
    g+=`<path d="M${X(-d/2)} ${Y(-b/2)}h${tf*sc}v${(b/2-tw/2)*sc}h${(d-2*tf)*sc}v${-(b/2-tw/2)*sc}h${tf*sc}v${b*sc}h${-tf*sc}v${-(b/2-tw/2)*sc}h${-(d-2*tf)*sc}v${(b/2-tw/2)*sc}h${-tf*sc}z" fill="var(--bolt)"/>`;
+   if(I.vmode==='lug')g+=`<rect x="${X(-I.tl/2)}" y="${Y(-I.bl/2)}" width="${Math.max(2,I.tl*sc)}" height="${I.bl*sc}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
    const rr=Math.max(3.5,I.da/2*sc*1.2);
    for(const side of [-1,1])for(let j=0;j<I.nr;j++){
     const ax=X(side*C.f),ay=Y(-(I.nr-1)*I.s/2+j*I.s),ten=(side===1&&C.T>0)||C.Tall;
     g+=`<circle cx="${ax}" cy="${ay}" r="${rr+3}" fill="var(--bg)" stroke="var(--line)"/><circle cx="${ax}" cy="${ay}" r="${rr}" fill="${ten?'var(--acc)':'var(--bolt)'}"/>`;
    }
+   if(tenR){const k=Math.max(1,Math.ceil(I.rtn/xsT.length/2)),y0=(I.nr-1)*I.s/2+cov,rd=Math.max(2.5,I.rtd/2*sc*1.6);
+    for(const x0 of xsT)for(const dx of [-1,1]){const xr=clipx(x0+dx*0.3*I.hef);for(let j=0;j<k;j++){const yy=k===1?0:-y0+2*y0*j/(k-1);g+=`<circle cx="${X(xr)}" cy="${Y(yy)}" r="${rd}" style="fill:${RB}"/>`}}}
+   if(shR){const xt=I.vmode==='lug'?0:C.f,yh=(I.vmode==='lug'?I.bl/2:(I.nr-1)*I.s/2)+cov,xf=I.L2/2-cov-yh,xb=clipx(xt-Math.max(150,0.5*I.hef));
+    g+=`<path d="M${X(xb)} ${Y(-yh)}H${X(xf)}A${yh*sc} ${yh*sc} 0 0 1 ${X(xf)} ${Y(yh)}H${X(xb)}" fill="none" style="stroke:${RB}" stroke-width="2.5"/>`;}
    g+=AK.dim(X(C.f),Y(-I.B2/2)-10,X(I.L2/2),Y(-I.B2/2)-10,`c ${f1(I.L2/2-C.f)}`,X((C.f+I.L2/2)/2),Y(-I.B2/2)-16);
    g+=AK.txt(X(-Lx/2),Y(Ly/2)+17,`${I.L2}×${I.B2} kaide · ${I.N}×${I.B}×${I.tp} plaka`,{s:12});
    g+=AK.txt(X(-Lx/2),Y(Ly/2)+32,`P ${I.P} kN · M ${I.M} kNm · V ${I.V} kN`,{s:12,w:600,c:'var(--ink)'});
   }
-  {const ox=wide?pw+gap:0,oy=wide?0:ph+gap,Lx=Math.max(I.L2,I.N),hd=Math.min(I.ha,1.6*I.hef+120),colH=Math.min(I.d*0.9,0.35*Lx),tpd=Math.max(I.tp,0);
-   const pad=26,sc=Math.max(0.01,Math.min((pw-pad*2-40)/Lx,(ph-76)/(hd+tpd+colH))),cx=ox+pw/2+10,top=oy+40+colH*sc+tpd*sc,X=x=>cx+x*sc,Z=z=>top+z*sc,tpp=Math.max(3,tpd*sc);
+  {const ox=wide?pw+gap:0,oy=wide?0:ph+gap,Lx=Math.max(I.L2,I.N),hd=Math.min(I.ha,1.6*I.hef+120),colH=Math.min(I.d*0.9,0.35*Lx),tpd=Math.max(I.tp,0),tgd=I.grout?I.tg:0;
+   const pad=26,sc=Math.max(0.01,Math.min((pw-pad*2-40)/Lx,(ph-96)/(hd+tpd+colH))),cx=ox+pw/2+10,top=oy+40+colH*sc+tpd*sc+tgd*sc,X=x=>cx+x*sc,Z=z=>top+z*sc,tpp=Math.max(3,tpd*sc),gp=I.grout?Math.max(3,tgd*sc):0;
    g+=AK.txt(ox+10,oy+20,'Kesit (N doğrultusu)',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
    g+=`<rect x="${X(-I.L2/2)}" y="${Z(0)}" width="${I.L2*sc}" height="${hd*sc}" fill="var(--conc)" stroke="var(--mut)"/>`;
    if(hd<I.ha)g+=`<line x1="${X(-I.L2/2)}" y1="${Z(hd)}" x2="${X(I.L2/2)}" y2="${Z(hd)}" stroke="var(--panel)" stroke-width="3" stroke-dasharray="10 6"/>`;
-   const ft=C.f,h=I.hef,tension=C.T>0||C.Tall;
+   const ft=C.f,h=I.hef;
    if(tension){const xs=C.Tall?[-ft,ft]:[ft];for(const x0 of xs){const sp=1.5*h;
     g+=`<path d="M${X(Math.max(-I.L2/2,x0-sp))} ${Z(0)}L${X(x0-I.da)} ${Z(h)}L${X(x0+I.da)} ${Z(h)}L${X(Math.min(I.L2/2,x0+sp))} ${Z(0)}" fill="var(--acc)" opacity=".08" stroke="var(--acc)" stroke-dasharray="5 4"/>`}}
-   if(I.rt&&tension){const xs=C.Tall?[-ft,ft]:[ft];for(const x0 of xs)for(const dx of [-0.35*h,0.35*h]){const xr=Math.max(-I.L2/2+30,Math.min(I.L2/2-30,x0+dx));
-    g+=`<path d="M${X(xr)} ${Z(30)}V${Z(Math.min(hd-20,h+0.6*h))}" stroke="var(--steel)" stroke-width="2.5" fill="none"/>`}}
-   if(I.rv&&I.V>0&&I.vmode==='anc'){const y0=Z(60),xa=X(ft),xe=X(I.L2/2-35);g+=`<path d="M${X(ft-0.7*h)} ${y0}H${xe}a${12} ${12} 0 0 1 0 24H${X(ft-0.7*h)}" stroke="var(--steel)" stroke-width="2.5" fill="none"/>`}
+   if(tenR){for(const x0 of xsT){const xl=clipx(x0-0.3*h),xr=clipx(x0+0.3*h),yb=Math.min(hd-cov,1.7*h),rr=(xr-xl)/2*sc;
+    const hl=Math.max(0,Math.min(8*I.rtd,xl-(-I.L2/2+cov)))*sc,hr=Math.max(0,Math.min(8*I.rtd,I.L2/2-cov-xr))*sc;
+    g+=`<path d="M${X(xl)-hl} ${Z(cov)}H${X(xl)}V${Z(yb)-rr}A${rr} ${rr} 0 0 0 ${X(xr)} ${Z(yb)-rr}V${Z(cov)}H${X(xr)+hr}" fill="none" style="stroke:${RB}" stroke-width="3" stroke-linejoin="round"/>`;}}
+   if(shR){const xt=I.vmode==='lug'?0:ft,zz=Math.max(Z(cov+110),C.Y>0?Z(0)+Math.max(10,0.12*hd*sc)+24:0,I.vmode==='lug'?Z(I.hsl)+24:0),xe=X(I.L2/2-cov),rr=7,xb=X(clipx(xt-Math.max(150,0.5*h)));
+    g+=`<path d="M${xb} ${zz}H${xe-rr}A${rr} ${rr} 0 0 1 ${xe-rr} ${zz+2*rr}H${xb}" fill="none" style="stroke:${RB}" stroke-width="3"/>`;}
    if(C.Y>0){const yl=Math.min(C.Y,I.N),n=Math.max(3,Math.round(yl*sc/14));
     g+=`<rect x="${X(-I.N/2)}" y="${Z(0)}" width="${yl*sc}" height="${Math.max(10,0.12*hd*sc)}" fill="var(--acc)" opacity=".18"/>`;
     for(let i=0;i<=n;i++){const xx=X(-I.N/2+yl*i/n);g+=`<line x1="${xx}" y1="${Z(0)+Math.max(10,0.12*hd*sc)}" x2="${xx}" y2="${Z(0)+2}" stroke="var(--acc)" stroke-width="1.2" marker-end="url(#la)"/>`}
     g+=AK.txt(X(-I.N/2),Z(0)+Math.max(10,0.12*hd*sc)+14,`f<tspan font-size="9" dy="3">p</tspan><tspan dy="-3"> · Y = ${f1(C.Y)}</tspan>`,{s:12,c:'var(--acc)'});}
    for(const side of [-1,1]){const x0=X(side*ft),ten=(side===1&&C.T>0)||C.Tall,col=ten?'var(--acc)':'var(--bolt)',w=Math.max(2,I.da*sc*0.55);
-    g+=`<rect x="${x0-w/2}" y="${Z(0)-tpp-10}" width="${w}" height="${(h)*sc+tpp+10}" fill="${col}"/><rect x="${x0-w*1.6}" y="${Z(h)-4}" width="${w*3.2}" height="7" fill="${col}"/><rect x="${x0-w*1.5}" y="${Z(0)-tpp-12}" width="${w*3}" height="6" fill="${col}"/>`;
-    if(ten)g+=`<line x1="${x0}" y1="${Z(0)-tpp-16}" x2="${x0}" y2="${Z(0)-tpp-16-Math.min(46,colH*sc*0.8)}" stroke="var(--acc)" stroke-width="3" marker-end="url(#la)"/>`;}
-   g+=`<rect x="${X(-I.N/2)}" y="${Z(0)-tpp}" width="${I.N*sc}" height="${tpp}" fill="var(--steel)"/>`;
-   g+=`<rect x="${X(-I.d/2)}" y="${Z(0)-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(I.d/2)-I.tf*sc-1}" y="${Z(0)-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(-I.d/2)}" y="${Z(0)-tpp-colH*sc}" width="${I.d*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".18"/>`;
+    g+=`<rect x="${x0-w/2}" y="${Z(0)-gp-tpp-10}" width="${w}" height="${(h)*sc+tpp+10}" fill="${col}"/><rect x="${x0-w*1.6}" y="${Z(h)-4}" width="${w*3.2}" height="7" fill="${col}"/><rect x="${x0-w*1.5}" y="${Z(0)-gp-tpp-12}" width="${w*3}" height="6" fill="${col}"/>`;
+    if(ten)g+=`<line x1="${x0}" y1="${Z(0)-gp-tpp-16}" x2="${x0}" y2="${Z(0)-gp-tpp-16-Math.min(46,colH*sc*0.8)}" stroke="var(--acc)" stroke-width="3" marker-end="url(#la)"/>`;}
+   if(gp)g+=`<rect x="${X(-I.N/2-Math.min(50,(I.L2-I.N)/2))}" y="${Z(0)-gp}" width="${(I.N+2*Math.min(50,(I.L2-I.N)/2))*sc}" height="${gp}" fill="var(--mut)" opacity=".35"/>`+AK.txt(X(-I.L2/2)-4,Z(0)-gp/2+4,`harç ${I.tg}`,{s:11,a:'end'});
+   if(I.vmode==='lug'){const lw=Math.max(3,I.tl*sc);g+=`<rect x="${X(0)-lw/2}" y="${Z(0)-gp}" width="${lw}" height="${gp+I.hsl*sc}" fill="var(--steel)"/>`+AK.txt(X(0),Z(I.hsl)+14,`kama ${I.bl}×${I.tl}`,{s:11,c:'var(--steel)',a:'middle'});}
+   g+=`<rect x="${X(-I.N/2)}" y="${Z(0)-gp-tpp}" width="${I.N*sc}" height="${tpp}" fill="var(--steel)"/>`;
+   g+=`<rect x="${X(-I.d/2)}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(I.d/2)-I.tf*sc-1}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(-I.d/2)}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.d*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".18"/>`;
    const Tl=C.T>0?`T ${f1(C.T/1e3)} kN`:'';
-   if(Tl)g+=AK.txt(X(ft)+8,Z(0)-tpp-30,Tl,{s:12,w:600,c:'var(--acc)'});
+   if(Tl)g+=AK.txt(X(ft)+8,Z(0)-gp-tpp-30,Tl,{s:12,w:600,c:'var(--acc)'});
    g+=AK.dim(X(-I.L2/2)-12,Z(0),X(-I.L2/2)-12,Z(h),'',0,0)+AK.txt(X(-I.L2/2)-16,Z(h/2)+4,`h<tspan font-size="9" dy="3">ef</tspan><tspan dy="-3"> ${I.hef}</tspan>`,{s:12,a:'end'});
-   g+=AK.txt(ox+10,oy+ph-8,`${I.rt?'Askı donatısı ':''}${I.rv&&I.vmode==='anc'?'· firkete ':''}${tension?'· kesikli: beton konisi':''}`.replace(/^· /,''),{s:12});
+   const items=[];
+   if(tenR)items.push([(x,y)=>`<path d="M${x+3} ${y-6}V${y+1}a5 5 0 0 0 10 0V${y-6}" fill="none" style="stroke:${RB}" stroke-width="2.5"/>`,`askı ${I.rtn}Ø${I.rtd} (düşey)`]);
+   if(shR)items.push([(x,y)=>`<path d="M${x} ${y-4}H${x+12}a4 4 0 0 1 0 8H${x}" fill="none" style="stroke:${RB}" stroke-width="2.5"/>`,`firkete ${I.rvn} bacak Ø${I.rvd} (yatay)`]);
+   let lx=ox+10,ly=oy+ph-28;const item=(sw,t)=>items.push([sw,t]);
+   if(tension)item((x,y)=>`<line x1="${x}" y1="${y}" x2="${x+16}" y2="${y}" stroke="var(--acc)" stroke-dasharray="4 3"/>`,'beton konisi');
+   if(I.grout)item((x,y)=>`<rect x="${x}" y="${y-4}" width="16" height="8" fill="var(--mut)" opacity=".35"/>`,'harç');
+   if(C.Y>0)item((x,y)=>`<rect x="${x}" y="${y-4}" width="16" height="8" fill="var(--acc)" opacity=".25"/>`,'basınç');
+   for(const [sw,t] of items){const w=26+t.length*6.1;if(lx+w>ox+pw-6&&lx>ox+10){lx=ox+10;ly+=17}g+=sw(lx,ly)+AK.txt(lx+21,ly+4,t,{s:11});lx+=w+8}
   }
   s.innerHTML=g;
  }});
