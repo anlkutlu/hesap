@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betonarme Kiriş Çizimi (DXF) · Anıl Kutlu</title>
+<meta name="description" content="Çok açıklıklı betonarme kirişin boy kesiti, donatı açılımı, enkesitleri ve donatı metrajını DXF olarak çizer. Kolon, perde ve kiriş mesnetleri, aks kaçıklığı, sürekli ve ilave donatılar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ortak.css">
+<style>
+.gen{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px 12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden}
+#ed{display:block}
+#ed .ei{width:100%;height:100%;min-height:0;padding:2px 4px;font-size:14px;text-align:center;border-radius:5px}
+#ed select.ei{text-align:left;padding:2px 2px}
+#ed .ui{color:var(--bad);font-weight:600}
+#ed .ai{color:var(--steel);font-weight:600}
+#ed .ax{font-weight:700;border-radius:50%;padding:0}
+.sec-h{font:600 20px Barlow,sans-serif;color:var(--steel);margin:28px 0 8px}
+#pv{display:block;background:var(--bg)}
+.pvwrap{max-height:78vh;overflow:auto}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.tools .lab{margin-left:4px}
+#zoom{display:flex;gap:6px}
+#zoom button{min-width:44px;padding:8px 10px}
+.tbl td,.tbl th{white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
+  <h1>Betonarme kiriş çizimi (DXF)</h1>
+  <p>Çok açıklıklı kirişin boy kesitini, donatı açılımını, enkesitlerini ve donatı metrajını çizer. Değerleri kiriş görseli üzerine girin, ardından çizimi DXF olarak indirin.</p>
+  <nav id="toolnav" aria-label="Hesap araçları"></nav>
+</div></header>
+
+<main class="band"><div class="wrap">
+<form id="f" autocomplete="off" onsubmit="return false">
+ <fieldset><legend>Genel</legend>
+ <div class="gen">
+  <label><b>Kiriş adı</b><input id="ad" type="text" value="K101"></label>
+  <label><b>Açıklık sayısı</b><input id="n" type="number" min="1" max="10" step="1" value="3"></label>
+  <label><b>Üst sürekli donatı</b><input id="ust" type="text" value="2Ø14"></label>
+  <label><b>Alt sürekli donatı</b><input id="alt" type="text" value="3Ø14"></label>
+  <label><b>Net paspayı (cm)</b><input id="pas" type="number" min="1" step="0.5" value="2.5"></label>
+  <label><b>Beton sınıfı</b><select id="bet"><option>C25/30</option><option selected>C30/37</option><option>C35/45</option><option>C40/50</option><option>C45/55</option><option>C50/60</option></select></label>
+  <label><b>Donatı çeliği</b><select id="cel"><option selected>B420C</option><option>B500C</option></select></label>
+  <label><b>Çizim ölçeği</b><select id="S"><option value="20">1/20</option><option value="25">1/25</option><option value="50" selected>1/50</option><option value="100">1/100</option></select></label>
+  <label><b>Üst ilave boyu: l<sub>n</sub> ÷</b><input id="ru" type="number" min="2" step="0.5" value="4"></label>
+  <label><b>Deprem tasarım sınıfı</b><select id="dts"><option value="1" selected>DTS 1, 1a, 2, 2a</option><option value="3">DTS 3, 3a, 4, 4a</option></select></label>
+  <label><b>Alt ilave kesme: l<sub>n</sub> ÷</b><input id="ra" type="number" min="3" step="0.5" value="8"></label>
+ </div>
+ <p class="hint">Donatıları "2Ø16" ya da birden çok çap için "2Ø16+1Ø14" biçiminde yazın (Ø yerine boşluk da olur). Ölçüler cm, çaplar mm. Aks arası mesafeler aks eksenleri arasıdır; kaçıklık, mesnet merkezinin akstan kiriş boyunca sapmasıdır (sağa +).</p>
+ </fieldset>
+
+ <h2 class="sec-h">Kiriş üzerinde giriş</h2>
+ <div class="panel"><svg id="ed" role="group" aria-label="Kiriş şeması ve giriş hücreleri"></svg></div>
+ <p class="hint" style="margin-top:8px"><span style="color:var(--bad);font-weight:600">Kırmızı</span>: mesnet üst ilavesi. <span style="color:var(--steel);font-weight:600">Mavi</span>: açıklık alt ilavesi. Mesnet tipi "Serbest uç" seçilen uç konsol olur.</p>
+</form>
+
+<div class="tools">
+ <button type="button" id="dl">Çizim al (DXF)</button>
+ <button type="button" class="ghost" id="reset">Örnek değerlere dön</button>
+ <span class="lab" id="stat"></span>
+</div>
+<div id="warns"></div>
+
+<h2 class="sec-h">TBDY 2018 kontrolleri</h2>
+<div class="scroll"><table class="tbl stack" id="chk"><thead><tr><th>Kontrol</th><th>Değer</th><th>Sınır</th><th>Madde</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
+
+<h2 class="sec-h">Çizim önizlemesi</h2>
+<div class="tools" style="margin:0 0 10px"><div id="zoom"><button type="button" class="ghost" id="zo" aria-label="Uzaklaştır">−</button><button type="button" class="ghost" id="zf">Sığdır</button><button type="button" class="ghost" id="zi" aria-label="Yakınlaştır">+</button></div></div>
+<div class="panel pvwrap" id="pvw"><svg id="pv" role="img" aria-label="DXF çiziminin önizlemesi"></svg></div>
+
+<h2 class="sec-h">Donatı metrajı</h2>
+<div class="scroll"><table class="tbl" id="met"><thead><tr><th>Poz</th><th>Yer</th><th>Çap (mm)</th><th>Adet</th><th>Boy (cm)</th><th>Toplam boy (m)</th><th>Ağırlık (kg)</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div></main>
+
+<footer class="band"><div class="wrap">
+  <p class="note">Çizim, girilen donatıya göre şematik bir uygulama çizimidir; donatı hesabı yapmaz. Etriye sıklaştırma bölgesi mesnet yüzünden 2h (TBDY 2018, 7.4.4), ilk etriye yüzden 5 cm. Uç mesnetlerde boyuna donatılar mesnet dış yüzüne kadar uzatılıp 12Ø (en az 15 cm) kancayla bükülür. Kenetlenme ve bindirme boyları ile tüm ölçüler projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
+</div></footer>
+
+<script src="/ortak.js"></script>
+<script>
+{
+const $=AK.$;AK.nav();
+const KEY='ak-kiris1';
+const DEF={spans:[{L:500,b:30,h:60,ai:'2Ø14',ed:8,s1:10,s2:20},{L:600,b:30,h:60,ai:'2Ø16',ed:8,s1:10,s2:20},{L:450,b:30,h:50,ai:'1Ø14',ed:8,s1:10,s2:20}],
+ sups:[{tip:'kolon',w:40,hk:60,aks:'1',kac:0,ui:'2Ø14'},{tip:'kolon',w:50,hk:60,aks:'2',kac:10,ui:'3Ø16'},{tip:'kiris',w:30,hk:70,aks:'3',kac:0,ui:'2Ø16'},{tip:'kolon',w:40,hk:60,aks:'4',kac:-5,ui:'2Ø14'}]};
+const GIDS=['ad','n','ust','alt','pas','bet','cel','S','ru','ra','dts'];
+const GDEF={};GIDS.forEach(i=>GDEF[i]=$(i).value);
+let st=JSON.parse(JSON.stringify(DEF));
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.spans&&s.sups){st={spans:s.spans,sups:s.sups};GIDS.forEach(i=>{if(s.g&&i in s.g)$(i).value=s.g[i]})}}catch(e){}
+const num=(x,d=0)=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?v:d};
+const r0=x=>Math.round(x);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function SPEC(s){const r=[];for(const p of String(s||'').split('+')){const m=p.trim().match(/^(\d+)\s*(?:Ø|ø|%%c|fi|φ|Φ|f|x|\*)?\s*(\d{1,2})$/i);if(m&&+m[1]>0&&+m[2]>0)r.push({n:+m[1],d:+m[2]})}return r}
+const SP=g=>g.map(x=>`${x.n}%%c${x.d}`).join('+');
+function syncN(){let n=Math.max(1,Math.min(10,Math.round(num($('n').value,1))));
+ while(st.spans.length<n){const l=st.spans[st.spans.length-1];st.spans.push({...l})}
+ while(st.sups.length<n+1){const l=st.sups[st.sups.length-1];const a=l.aks,nx=/^\d+$/.test(a)?String(+a+1):/^[A-Z]$/i.test(a)?String.fromCharCode(a.charCodeAt(0)+1):a+"'";st.sups.push({...l,aks:nx,kac:0})}
+ st.spans.length=n;st.sups.length=n+1;
+ st.sups.forEach((u,i)=>{if(u.tip==='yok'&&i>0&&i<n)u.tip='kolon'});
+ if(n===1&&st.sups[0].tip==='yok'&&st.sups[1].tip==='yok')st.sups[1].tip='kolon';}
+function G(){return{ad:$('ad').value.trim()||'K',ust:SPEC($('ust').value),alt:SPEC($('alt').value),ustT:$('ust').value,altT:$('alt').value,pas:Math.max(0.5,num($('pas').value,2.5)),bet:$('bet').value,cel:$('cel').value,S:num($('S').value,50),ru:Math.max(1,num($('ru').value,4)),ra:Math.max(2,num($('ra').value,8)),dts:$('dts').value}}
+
+/* ---------- geometri ve donatı (TBDY 2018 / TS 500) ---------- */
+const AR=gr=>gr.reduce((t,x)=>t+x.n*Math.PI*x.d*x.d/400,0); // cm²
+function model(){
+ const g=G(),W=[],K=[],n=st.spans.length;
+ const fck=num((g.bet.match(/C(\d+)/)||[])[1],30),fyk=g.cel==='B500C'?500:420,fyd=fyk/1.15,fctd=0.35*Math.sqrt(fck)/1.5;
+ const lbf=d=>Math.ceil(Math.max(0.12*fyd/fctd*d/10,20*d/10));   // TS 500, cm (d mm)
+ const X=[0];st.spans.forEach(s=>X.push(X[X.length-1]+Math.max(1,num(s.L,1))));
+ const S=st.sups.map((u,i)=>{const yok=u.tip==='yok',w=yok?0:Math.max(1,num(u.w,30)),kac=yok?0:num(u.kac),xc=X[i]+kac;return{tip:u.tip,yok,w,kac,hk:Math.max(1,num(u.hk,60)),aks:u.aks||'',ui:SPEC(u.ui),uiT:u.ui,x:X[i],xc,xl:xc-w/2,xr:xc+w/2}});
+ const P=st.spans.map((s,j)=>{const a=S[j].yok?S[j].x:S[j].xr,b=S[j+1].yok?S[j+1].x:S[j+1].xl,ln=b-a;
+  if(ln<=0)W.push(`${j+1}. açıklıkta (${S[j].aks}–${S[j+1].aks}) net açıklık ${r0(ln)} cm: mesnet genişliklerini ve kaçıklıkları kontrol edin.`);
+  return{b:Math.max(10,num(s.b,30)),h:Math.max(15,num(s.h,60)),ai:SPEC(s.ai),aiT:s.ai,ed:Math.max(8,num(s.ed,8)),s1:Math.max(3,num(s.s1,10)),s2:Math.max(3,num(s.s2,20)),a,bb:b,ln,kon:S[j].yok||S[j+1].yok}});
+ const xs=S[0].yok?S[0].x:S[0].xl,xe=S[n].yok?S[n].x:S[n].xr;
+ const edMax=Math.max(...P.map(p=>p.ed)),dcf=d=>g.pas+edMax/10+d/20,pc=g.pas+1; // pc: kolon çekirdeği (paspayı + kolon etriyesi)
+ const dT=Math.max(...g.ust.map(x=>x.d),12),dB=Math.max(...g.alt.map(x=>x.d),12);
+ const add=(name,val,lim,ok,ref)=>K.push({name,val,lim,ok,ref});
+ if(!g.ust.length)W.push('Üst sürekli donatı okunamadı (örnek: 2Ø14).');
+ if(!g.alt.length)W.push('Alt sürekli donatı okunamadı (örnek: 3Ø14).');
+ // uç kenetlenmesi: TBDY 7.4.3.1(b) — karşı yüze kadar, 90° büküm, yatay ≥ 0,4ℓb, düşey ≥ 12Ø, toplam ≥ ℓb
+ const endAnc=(u,d,h,top,where)=>{if(u.yok)return{x:null,leg:top?Math.max(1,h-2*dcf(d)):Math.ceil(1.2*d)};
+  const lb=lbf(d);if(u.tip==='perde'&&u.w-pc>=lb)return{leg:0,straight:lb};
+  const hz=u.w-pc,leg=Math.ceil(Math.max(1.2*d,lb-hz));
+  if(where&&hz<0.4*lb-1e-6)add(`${u.aks} uç mesnedi kenetlenme yatay boyu, Ø${d}`,`${AK.f1(hz)} cm`,`≥ 0,4ℓb = ${AK.f1(0.4*lb)} cm`,false,'7.4.3.1(b)');
+  return{leg}};
+ const bars=[];
+ const mk=(kind,yer,gr,x0,x1,y,dir,legL,legR,extra={})=>({kind,yer,g:gr,x0,x1,y,dir,legL,legR,...extra});
+ // üst sürekli
+ const xEndL=(a)=>a.straight?S[0].xr-a.straight:xs+pc,xEndR=(a)=>a.straight?S[n].xl+a.straight:xe-pc;
+ {const hL=P[0].h,hR=P[n-1].h,y=-dcf(dT),aL=endAnc(S[0],dT,hL,true,1),aR=endAnc(S[n],dT,hR,true,1);
+  bars.push(mk('U','Üst sürekli',g.ust,S[0].yok?xs+g.pas:xEndL(aL),S[n].yok?xe-g.pas:xEndR(aR),y,-1,aL.leg,aR.leg))}
+ // alt sürekli: yükseklik değişen ara mesnette kesilir, kolon yüzünden max(ℓb, 50Ø) uzatılır — TBDY 7.4.3.1(c)
+ {let j0=0;const ext=Math.max(lbf(dB),5*dB);for(let j=1;j<=n;j++){if(j===n||P[j].h!==P[j0].h){
+   const h=P[j0].h,y=-h+dcf(dB);let x0,x1,lL=0,lR=0;
+   if(j0===0){const a=endAnc(S[0],dB,h,false,1);x0=S[0].yok?xs+g.pas:xEndL(a);lL=a.leg}else x0=S[j0].xr-ext;
+   if(j===n){const a=endAnc(S[n],dB,h,false,1);x1=S[n].yok?xe-g.pas:xEndR(a);lR=a.leg}else x1=S[j].xl+ext;
+   bars.push(mk('A',`Alt sürekli${n>1?` (${S[j0].aks}–${S[j].aks})`:''}`,g.alt,x0,x1,y,1,lL,lR));
+   if(j<n)W.push(`${S[j].aks} aksında kiriş yüksekliği değişiyor: alt sürekli donatı kesildi, kolon yüzünden max(ℓb, 50Ø) = ${ext} cm uzatıldı (TBDY 7.4.3.1c).`);
+   j0=j}}}
+ // mesnet üst ilaveleri (TS 500: ln/x; konsol komşusunda en az konsol boyu ve ℓb)
+ S.forEach((u,i)=>{if(u.yok||!u.ui.length)return;const d=Math.max(...u.ui.map(x=>x.d));const pL=P[i-1],pR=P[i];
+  const y=-dcf(dT)-Math.max(3,d/10+1),lb=lbf(d);let x0,x1,lL=0,lR=0;
+  const reach=(p,other)=>{let r=p.ln/g.ru;if(other&&other.kon)r=Math.max(r,other.ln,lb);return Math.min(r,p.ln-5)};
+  if(!pL){const a=endAnc(u,d,pR.h,true,0);x0=xEndL(a);lL=a.leg}else if(S[i-1].yok){x0=S[i-1].x+g.pas;lL=Math.max(1,pL.h-2*dcf(d))}else x0=u.xl-reach(pL,pR);
+  if(!pR){const a=endAnc(u,d,pL.h,true,0);x1=xEndR(a);lR=a.leg}else if(S[i+1].yok){x1=S[i+1].x-g.pas;lR=Math.max(1,pR.h-2*dcf(d))}else x1=u.xr+reach(pR,pL);
+  bars.push(mk('UI',`Mesnet ilavesi, ${u.aks} aksı`,u.ui,x0,x1,y,-1,lL,lR,{i}))});
+ // açıklık alt ilaveleri
+ P.forEach((p,j)=>{if(!p.ai.length)return;if(p.kon){W.push(`${j+1}. açıklık konsol: alt ilave donatı çizilmedi.`);return}
+  const d=Math.max(...p.ai.map(x=>x.d)),y=-p.h+dcf(dB)+Math.max(3,d/10+1),a=p.a+p.ln/g.ra,b=p.bb-p.ln/g.ra;
+  if(b>a)bars.push(mk('AI',`Açıklık alt ilavesi, ${S[j].aks}–${S[j+1].aks}`,p.ai,a,b,y,1,0,0,{j}))});
+ // gövde donatısı: h > 60 cm (TS 500) veya h > ln/4 (TBDY 7.4.2) olan açıklıklar
+ P.forEach((p,j)=>{if(!(p.h>60||(!p.kon&&p.h>p.ln/4)))return;const k=Math.max(1,Math.ceil((p.h-2*dcf(dB))/30)-1);
+  const aGL=j===0&&!S[0].yok?endAnc(S[0],12,p.h,false,0):{leg:0},aGR=j===n-1&&!S[n].yok?endAnc(S[n],12,p.h,false,0):{leg:0};
+  const x0=S[j].yok?S[j].x+g.pas:j===0?xEndL(aGL):S[j].xl+pc,x1=S[j+1].yok?S[j+1].x-g.pas:j===n-1?xEndR(aGR):S[j+1].xr-pc;
+  const lL=aGL.leg,lR=aGR.leg;
+  const ys=[];for(let q=1;q<=k;q++)ys.push(-dcf(dT)-(p.h-dcf(dT)-dcf(dB))*q/(k+1));
+  p.gov={k,ys};bars.push(mk('G',`Gövde donatısı, ${S[j].aks}–${S[j+1].aks}`,[{n:2*k,d:12}],x0,x1,ys[0],-1,lL,lR,{j,ys}))});
+ // 12 m'yi aşan çubukların bindirmeli eki: üst montaj açıklık ortasında, alt donatı sarılma bölgesi dışında; l0 = 1,5ℓb (TS 500, r = 1)
+ const laps=[],out=[];
+ for(const br of bars){const L=br.x1-br.x0+br.legL+br.legR;if(!(br.kind==='U'||br.kind==='A'||br.kind==='G')||L<=1200){out.push(br);continue}
+  const d=Math.max(...br.g.map(x=>x.d)),l0=Math.ceil(1.5*lbf(d));let c=[];
+  if(br.kind==='U'||br.kind==='G')P.forEach(p=>{if(!p.kon)c.push((p.a+p.bb)/2)});
+  else P.forEach((p,j)=>{if(p.kon)return;const z=Math.min(2*p.h,p.ln/2);c.push(p.a+z+l0/2+5,p.bb-z-l0/2-5)});
+  c=c.filter(x=>x-l0/2>br.x0+10&&x+l0/2<br.x1-10).sort((a,b)=>a-b);
+  let cur=br.x0,legL=br.legL,ok=true,pieces=[];
+  while(true){const rest=br.x1-cur+legL+br.legR;if(rest<=1200){pieces.push({x0:cur,x1:br.x1,legL,legR:br.legR});break}
+   const cand=c.filter(x=>x+l0/2-cur+legL<=1200&&x-l0/2>cur+10);if(!cand.length){ok=false;pieces.push({x0:cur,x1:br.x1,legL,legR:br.legR});break}
+   const x=cand[cand.length-1];pieces.push({x0:cur,x1:x+l0/2,legL,legR:0});laps.push({x0:x-l0/2,x1:x+l0/2,kind:br.kind,l0});cur=x-l0/2;legL=0}
+  if(!ok)W.push(`${br.yer}: 12 m'yi aşan parça uygun ek bölgesine bölünemedi; eki elle düzenleyin.`);
+  pieces.forEach((q,k)=>out.push({...br,...q,yer:`${br.yer}${pieces.length>1?` (${k+1}. parça)`:''}`,lap:l0,pc:k}));
+  if(pieces.length>1)W.push(`${br.yer}: 12 m'yi aştığı için ${pieces.length} parçaya bölündü, bindirme boyu l₀ = 1,5ℓb = ${l0} cm (${br.kind==='A'?'sarılma bölgesi dışında, ek boyunca etriye aralığı ≤ min(h/4, 10 cm)':'açıklık ortasında'}).`)}
+ bars.length=0;bars.push(...out);
+ bars.forEach(br=>{const yv=br.y,l=br.legL,r=br.legR,dy=br.dir*1;br.pts=[];if(l)br.pts.push([br.x0,yv+dy*l]);br.pts.push([br.x0,yv],[br.x1,yv]);if(r)br.pts.push([br.x1,yv+dy*r])});
+ // etriyeler: sarılma 2h (s1), alt ek boyunca min(h/4,10), orta s2 — TBDY 7.4.4
+ const stir=P.map((p,j)=>{if(p.ln<=10)return{xs:[],z:0,seg:[]};
+  const z=Math.min(2*p.h,p.kon?p.ln:p.ln/2),sl=Math.min(p.h/4,10),A=p.a+5,B=p.bb-5;
+  const zones=[];if(!S[j].yok)zones.push([p.a,p.a+z,p.s1]);if(!S[j+1].yok)zones.push([p.bb-z,p.bb,p.s1]);
+  laps.filter(q=>q.kind==='A'&&q.x1>p.a&&q.x0<p.bb).forEach(q=>zones.push([q.x0,q.x1,sl]));
+  const cuts=[...new Set([A,B,...zones.flatMap(q=>[q[0],q[1]]).filter(x=>x>A+1&&x<B-1)].map(x=>+x.toFixed(3)))].sort((a,b)=>a-b);
+  const sAt=x=>{let s=p.s2;for(const [a,b,v] of zones)if(x>a-1e-6&&x<b+1e-6)s=Math.min(s,v);return s};
+  let seg=[];for(let k=1;k<cuts.length;k++){const x0=cuts[k-1],x1=cuts[k],sv=sAt((x0+x1)/2);if(seg.length&&seg[seg.length-1].s===sv)seg[seg.length-1].x1=x1;else seg.push({x0,x1,s:sv})}
+  const xsN=[A];seg.forEach(q=>{const nn=Math.max(1,Math.ceil((q.x1-q.x0)/q.s-1e-6));for(let i=1;i<=nn;i++)xsN.push(q.x0+(q.x1-q.x0)*i/nn)});
+  return{xs:xsN,z,seg}});
+ // poz ve uzunluklar
+ const poz=[];const getPoz=(kind,yer,d,L,cnt)=>{const key=`${kind}|${d}|${L}`;let p=poz.find(q=>q.key===key);if(p){p.n+=cnt;if(!p.yer.includes(yer))p.yer.push(yer)}else{p={key,kind,d,L,n:cnt,yer:[yer]};poz.push(p)}return p};
+ const order={U:0,UI:1,G:2,AI:3,A:4};bars.sort((a,b)=>order[a.kind]-order[b.kind]||a.x0-b.x0);
+ bars.forEach(br=>{br.L=r0(br.x1-br.x0+br.legL+br.legR);br.P=br.g.map(x=>getPoz(br.kind,br.yer.replace(/ \(\d+\. parça\)/,''),x.d,br.L,x.n))});
+ P.forEach((p,j)=>{const n_=stir[j].xs.length;if(!n_)return;const e=p.ed/10,bi=p.b-2*g.pas-e,hi=p.h-2*g.pas-e,hook=Math.max(6*e,8)+5*e;
+  const L=r0(2*(bi+hi)+2*hook);stir[j].P=getPoz('E',`Etriye, ${S[j].aks}–${S[j+1].aks}`,p.ed,L,n_);stir[j].L=L});
+ poz.sort((a,b)=>({U:0,UI:1,A:2,AI:3,G:4,E:5}[a.kind]-{U:0,UI:1,A:2,AI:3,G:4,E:5}[b.kind]));poz.forEach((p,k)=>p.no=k+1);
+ // ---- TBDY 2018 kontrolleri ----
+ const allD=[...g.ust,...g.alt,...S.flatMap(u=>u.ui),...P.flatMap(p=>p.ai)].map(x=>x.d),dmin=Math.min(...allD,99);
+ add('Boyuna donatı en küçük çapı',`Ø${dmin}`,'≥ Ø12',dmin>=12,'7.4.2.2');
+ const nU=g.ust.reduce((t,x)=>t+x.n,0),nA=g.alt.reduce((t,x)=>t+x.n,0);
+ add('Sürekli üst / alt çubuk sayısı',`${nU} / ${nA}`,'≥ 2 / ≥ 2',nU>=2&&nA>=2,'TS 500 9.2');
+ const AsU=AR(g.ust),maxSup=Math.max(...S.filter(u=>!u.yok).map(u=>AR(g.ust)+AR(u.ui)),0);
+ add('Sürekli üst donatı / en büyük mesnet üst donatısı',`${AK.f2(AsU)} / ${AK.f2(maxSup)} cm²`,'≥ 1/4',AsU>=0.25*maxSup-1e-9,'7.4.3.1(a)');
+ const k5=g.dts==='1'?0.5:0.3,rmin=0.8*fctd/fyd;
+ P.forEach((p,j)=>{const nm=`${S[j].aks}–${S[j+1].aks}`;
+  add(`${nm} kesit b / h`,`${r0(p.b)} / ${r0(p.h)} cm`,'b ≥ 25, h ≥ 30, h ≤ 3,5b',p.b>=25&&p.h>=30&&p.h<=3.5*p.b,'7.4.1.1');
+  const d=p.h-dcf(dT),dmn=Math.min(...[...g.alt,...g.ust,...S[j].ui,...S[j+1].ui,...p.ai].map(x=>x.d))/10,lim=Math.min(d/4,8*dmn,15);
+  if(!p.kon)add(`${nm} sarılma bölgesi etriye aralığı s₁`,`${AK.f1(p.s1)} cm`,`≤ min(d/4, 8Ø, 15) = ${AK.f1(lim)} cm`,p.s1<=lim+1e-6,'7.4.4.1');
+  add(`${nm} orta bölge etriye aralığı s₂`,`${AK.f1(p.s2)} cm`,`≤ d/2 = ${AK.f1(d/2)} cm`,p.s2<=d/2+1e-6,'TS 500 7.5');
+  const rhoB=(AR(g.alt)+(p.kon?0:AR(p.ai)))/(p.b*(p.h-dcf(dB)));
+  if(!p.kon)add(`${nm} açıklık alt donatı oranı ρ`,AK.f2(rhoB*100)+' %',`${AK.f2(rmin*100)} … 2,00 %`,rhoB>=rmin-1e-9&&rhoB<=0.02,'7.4.2.1, 7.4.2.3')});
+ S.forEach((u,i)=>{if(u.yok)return;const ps=[P[i-1],P[i]].filter(Boolean),b=Math.min(...ps.map(p=>p.b)),h=Math.min(...ps.map(p=>p.h));
+  const At=AR(g.ust)+AR(u.ui),Ab=AR(g.alt),rho=At/(b*(h-dcf(dT)));
+  add(`${u.aks} mesnedi üst donatı oranı ρ`,AK.f2(rho*100)+' %',`${AK.f2(rmin*100)} … 2,00 %`,rho>=rmin-1e-9&&rho<=0.02,'7.4.2.1, 7.4.2.3');
+  add(`${u.aks} mesnedi alt / üst donatı`,`${AK.f2(Ab)} / ${AK.f2(At)} cm²`,`≥ %${k5*100}`,Ab>=k5*At-1e-9,'7.4.2.4')});
+ return{g,X,S,P,xs,xe,bars,stir,poz,W,K,dcf,edMax,laps,lbf,fctd,fyd}}
+
+/* ---------- çizim varlıkları (cm, y yukarı) ---------- */
+function drawing(M){
+ const {g,X,S,P,xs,xe,bars,stir,poz,laps}=M,E=[],th=0.25*g.S,ts=0.2*g.S;
+ const L=(x1,y1,x2,y2,ly)=>E.push({t:'L',a:[x1,y1,x2,y2],ly});
+ const PL=(pts,ly,cl)=>{for(let k=1;k<pts.length;k++)L(...pts[k-1],...pts[k],ly);if(cl)L(...pts[pts.length-1],...pts[0],ly)};
+ const R=(x,y,w,h,ly)=>PL([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],ly,1);
+ const T=(x,y,s,h,ly,al='c',va='m',rot=0)=>E.push({t:'T',x,y,s:String(s),h,ly,al,va,rot});
+ const C=(x,y,r,ly)=>E.push({t:'C',x,y,r,ly});
+ const tick=(x,y)=>L(x-0.35*ts,y-0.35*ts,x+0.35*ts,y+0.35*ts,'OLCU');
+ const dimH=(x1,x2,y,yr,txt)=>{if(Math.abs(x2-x1)<1e-6)return;L(x1,y,x2,y,'OLCU');for(const x of [x1,x2]){tick(x,y);if(yr!=null)L(x,yr,x,y+(y>yr?0.4*ts:-0.4*ts),'OLCU')}T((x1+x2)/2,y+0.55*ts,txt??r0(Math.abs(x2-x1)),ts,'OLCU','c','b')};
+ const dimV=(x,y1,y2,txt)=>{L(x,y1,x,y2,'OLCU');tick(x,y1);tick(x,y2);T(x-0.55*ts,(y1+y2)/2,txt??r0(Math.abs(y2-y1)),ts,'OLCU','c','b',90)};
+ const hmax=Math.max(...P.map(p=>p.h),...S.filter(u=>u.tip==='kiris').map(u=>u.hk));
+ const legMax=Math.max(0,...bars.map(b=>Math.max(b.legL,b.legR)));
+ const cT=Math.max(50,legMax-10),cB=-hmax-Math.max(60,legMax-10);
+ const yAx=cT+5.5*th,yTi=yAx+3.2*th;
+ T(xs,yTi,`${g.ad} KİRİŞİ   ${[...new Set(P.map(p=>`(${r0(p.b)}/${r0(p.h)})`))].join(' ')}   ÖLÇEK 1/${g.S}`,1.4*th,'YAZI','l','m');
+ S.forEach(u=>{L(u.x,yAx-1.1*th,u.x,cB-6.5*th,'AKS');C(u.x,yAx,1.1*th,'AKS');T(u.x,yAx,u.aks,th,'YAZI','c','m')});
+ for(let i=0;i<P.length;i++)dimH(X[i],X[i+1],cT+2.2*th,null);
+ if(P.length>1)dimH(X[0],X[X.length-1],cT+3.9*th,null);
+ P.forEach(p=>{L(p.a,0,p.bb,0,'BETON');L(p.a,-p.h,p.bb,-p.h,'BETON')});
+ S.forEach((u,i)=>{if(u.yok){const p=P[i]||P[i-1];L(u.x,0,u.x,-p.h,'BETON');return}
+  const hh=Math.max(P[i-1]?P[i-1].h:0,P[i]?P[i].h:0);
+  if(u.tip==='kiris'){R(u.xl,-u.hk,u.w,u.hk,'MESNET');L(u.xl,0,u.xr,-u.hk,'MESNET');L(u.xl,-u.hk,u.xr,0,'MESNET');
+   if(u.hk<hh)L(u.xl,-u.hk,u.xl,-hh,'BETON'),L(u.xr,-u.hk,u.xr,-hh,'BETON'),L(u.xl,-hh,u.xr,-hh,'BETON');
+   T(u.xc,-Math.max(u.hk,hh)-0.9*ts,`${r0(u.w)}/${r0(u.hk)}`,ts,'YAZI','c','t');return}
+  const z=(y)=>{const w=u.w,a=u.xl;PL([[a-0.15*w,y],[a+0.4*w,y],[a+0.5*w,y+0.12*w],[a+0.5*w,y-0.12*w],[a+0.6*w,y],[a+1.15*w,y]],'MESNET')};
+  L(u.xl,cT,u.xl,cB,'MESNET');L(u.xr,cT,u.xr,cB,'MESNET');z(cT);z(cB);
+  if(u.tip==='perde')T(u.xc,(cB-hh)/2,'PERDE',ts,'YAZI','c','m',90)});
+ // boy kesitte donatılar (gövde donatısı her katta)
+ bars.forEach(br=>{const o=br.pc%2?(br.dir<0?-1.2:1.2):0;if(br.kind==='G'){for(const yy of br.ys)L(br.x0,yy,br.x1,yy,'DONATI');return}
+  PL(br.pts.map(([x,y])=>[x,y+o]),'DONATI')});
+ laps.forEach(q=>{const yy=q.kind==='A'?-Math.max(...P.map(p=>p.h))-2.2*ts:2.2*ts;dimH(q.x0,q.x1,yy,null,`l₀=${q.l0}`)});
+ P.forEach((p,j)=>{for(const x of stir[j].xs)L(x,-g.pas,x,-p.h+g.pas,'ETRIYE')});
+ // kesit işaretleri
+ const secs=[];let sn=0;
+ P.forEach((p,j)=>{if(p.ln<=10)return;const near=S[j].yok?'R':'L';
+  const xm=near==='L'?p.a+Math.min(0.1*p.ln,p.h)+5:p.bb-Math.min(0.1*p.ln,p.h)-5,xa=p.kon?(p.a+p.bb)/2+(near==='L'?0.25:-0.25)*p.ln:(p.a+p.bb)/2;
+  for(const [x,typ] of [[xm,'M'],[xa,'A']].sort((u,v)=>u[0]-v[0])){sn++;secs.push({no:sn,j,typ,sup:near==='L'?j:j+1,x});
+   L(x,0.4*ts,x,1.6*ts,'KESIT');L(x,-p.h-0.4*ts,x,-p.h-1.6*ts,'KESIT');T(x+0.5*ts,1.6*ts,sn,ts,'KESIT','l','m');T(x+0.5*ts,-p.h-1.6*ts,sn,ts,'KESIT','l','m')}});
+ const yD1=cB-2.2*th,yD2=yD1-2*th;
+ {const pts=[xs];S.forEach(u=>{if(!u.yok)pts.push(u.xl,u.xr)});pts.push(xe);const q=[...new Set(pts.map(v=>+v.toFixed(3)))].sort((a,b)=>a-b);
+  for(let k=1;k<q.length;k++)dimH(q[k-1],q[k],yD1,null)}
+ // etriye bölgeleri
+ P.forEach((p,j)=>{const sg=stir[j].seg;if(!sg||!sg.length)return;sg.forEach((q,k)=>dimH(k===0?p.a:q.x0,k===sg.length-1?p.bb:q.x1,yD2,null,`%%c${p.ed}/${AK.f1(q.s).replace(',0','')}`))});
+ // donatı açılımı
+ let y=yD2-3*th;T(xs,y,'DONATI AÇILIMI',1.2*th,'YAZI','l','m');T(xs,y-1.5*th,`ℓb (%%c12/%%c14/%%c16/%%c20) = ${[12,14,16,20].map(d=>M.lbf(d)).join(' / ')} cm   bindirme l₀ = 1,5ℓb`,0.85*ts,'YAZI','l','m');y-=3.4*th;
+ const lab=br=>br.P.map((p,k)=>`P${p.no} ${br.g[k].n}%%c${br.g[k].d}`).join(' + ')+`  L=${br.L}`;
+ for(const kind of ['U','UI','G','AI','A']){const bs=bars.filter(b=>b.kind===kind);if(!bs.length)continue;
+  const lmax=Math.max(0,...bs.map(b=>Math.max(b.legL,b.legR)));const down=bs[0].dir<0;
+  const yb=down?y-0.4*th:y-lmax-0.4*th;let alt=0;
+  bs.forEach((br,k)=>{const prev=bs[k-1];if(prev&&prev.x1>br.x0-3*th)alt=alt?0:1;else alt=0;const off=alt?-2*th:0;
+   const pts=br.pts.map(([x,yy])=>[x,yy-br.y+yb+off]);PL(pts,'DONATI');
+   const xa=br.x0,xb=br.x1;T((xa+xb)/2,yb+off+0.7*ts,lab(br),ts,'YAZI','c','b');T((xa+xb)/2,yb+off-0.6*ts,r0(xb-xa),0.85*ts,'OLCU','c','t');
+   if(br.legL)T(xa-0.5*ts,yb+off+br.dir*br.legL/2,r0(br.legL),0.85*ts,'OLCU','r','m');
+   if(br.legR)T(xb+0.5*ts,yb+off+br.dir*br.legR/2,r0(br.legR),0.85*ts,'OLCU','l','m')});
+  y=yb+(down?-lmax:0)-3.4*th-(bs.some((b,k)=>k&&bs[k-1].x1>b.x0-3*th)?2*th:0)}
+ // etriye açılımı
+ {const done=new Set();let x=xs;P.forEach((p,j)=>{const s=stir[j];if(!s.P||done.has(s.P.no))return;done.add(s.P.no);
+   const bw=(p.b-2*g.pas),hh=(p.h-2*g.pas);R(x,y-hh,bw,hh,'ETRIYE');const hk=Math.max(0.6*p.ed,8);
+   L(x+bw,y,x+bw-hk*0.7,y-hk*0.7,'ETRIYE');L(x+bw-0.15*hk,y,x+bw-hk*0.85,y-hk*0.7,'ETRIYE');
+   T(x+bw/2,y+0.6*ts,r0(bw),0.85*ts,'OLCU','c','b');T(x-0.5*ts,y-hh/2,r0(hh),0.85*ts,'OLCU','r','m');
+   const tl=`P${s.P.no} %%c${p.ed}  L=${s.L}  (${s.P.n} ad.)  135° kanca`;T(x+bw+0.8*ts,y-hh/2,tl,ts,'YAZI','l','m');x+=bw+(tl.length*0.62+5)*ts});
+  y-=Math.max(...P.map(p=>p.h))+3.5*th}
+ // enkesitler
+ const m=2,secS=g.S/m;T(xs,y,`KESİTLER  (1/${secS})`,1.2*th,'YAZI','l','m');y-=2.5*th;
+ let sx=xs+3*ts;const hsm=Math.max(...P.map(p=>p.h))*m,cov=d=>M.g.pas+M.edMax/10+d/20;
+ const place=(b,groups,top)=>{const all=[];groups.forEach(g2=>{for(let k=0;k<g2.n;k++)all.push(g2.d)});const out=[];if(!all.length)return out;
+  const dm=Math.max(...all)/10,inner=b-2*(M.g.pas+M.edMax/10),gap=Math.max(2.5,dm)+dm;const per=Math.max(2,Math.floor((inner-dm)/gap)+1);
+  const rows=[all.slice(0,per),all.slice(per)];rows.forEach((arr,row)=>{const k=arr.length;arr.forEach((d,i)=>{const xx=k===1?b/2:row?M.g.pas+M.edMax/10+d/20+(inner-d/10)*(i+0.5)/k:M.g.pas+M.edMax/10+d/20+(inner-d/10)*i/(k-1);
+   const yy=cov(d)+row*gap;out.push([xx,top?-yy:yy,d])})});return out};
+ secs.forEach(sc=>{const p=P[sc.j],u=S[sc.sup];const topG=sc.typ==='M'?[...g.ust,...u.ui]:g.ust,botG=sc.typ==='A'&&!p.kon?[...g.alt,...p.ai]:g.alt;
+  const b=p.b,h=p.h,x0=sx,y0=y;R(x0,y0-h*m,b*m,h*m,'BETON');R(x0+g.pas*m,y0-(h-g.pas)*m,(b-2*g.pas)*m,(h-2*g.pas)*m,'ETRIYE');
+  {const e=p.ed/10,hk=Math.max(0.6*p.ed,8)*m*0.6,cx=x0+(b-g.pas)*m-e*m,cy=y0-g.pas*m-e*m;L(cx,cy,cx-hk*0.7,cy-hk*0.7,'ETRIYE');L(cx-0.25*hk,cy+0.25*hk,cx-hk*0.95,cy-hk*0.45,'ETRIYE')}
+  for(const [xx,yy,d] of place(b,topG,true))C(x0+xx*m,y0+yy*m,d/20*m,'DONATI');
+  for(const [xx,yy,d] of place(b,botG,false))C(x0+xx*m,y0-h*m+yy*m,d/20*m,'DONATI');
+  if(p.gov){const dd=12;for(const yy of p.gov.ys){C(x0+cov(dd)*m,y0+yy*m,dd/20*m,'DONATI');C(x0+(b-cov(dd))*m,y0+yy*m,dd/20*m,'DONATI');L(x0+cov(dd)*m,y0+yy*m,x0+(b-cov(dd))*m,y0+yy*m,'ETRIYE')}
+   T(x0+b*m+0.6*ts,y0-h*m/2-1.4*ts,`gövde ${2*p.gov.k}%%c12`,0.85*ts,'YAZI','l','m')}
+  T(x0+b*m/2,y0+0.7*ts,SP(topG),ts,'YAZI','c','b');T(x0+b*m/2,y0-h*m-0.7*ts,SP(botG),ts,'YAZI','c','t');
+  let s=p.s2;for(const q of stir[sc.j].seg)if(sc.x>=q.x0-6&&sc.x<=q.x1+6){s=q.s;break}
+  T(x0+b*m+0.6*ts,y0-h*m/2,`%%c${p.ed}/${AK.f1(s).replace(',0','')}`,ts,'YAZI','l','m');
+  dimV(x0-1.2*ts,y0,y0-h*m,r0(h));dimH(x0,x0+b*m,y0-h*m-4.4*ts,y0-h*m,r0(b));
+  T(x0+b*m/2,y0-h*m-6.2*ts,`${sc.no}-${sc.no}`,th,'YAZI','c','m');
+  T(x0+b*m/2,y0-h*m-7.7*ts,sc.typ==='M'?`${u.aks} mesnedi`:`${S[sc.j].aks}–${S[sc.j+1].aks} açıklığı`,0.85*ts,'YAZI','c','m');
+  sx+=Math.max(b*m+2*ts+ts*0.6*SP(topG).length*0.9,b*m+11*ts)});
+ y-=hsm+12*ts;
+ // metraj tablosu
+ const cols=[['POZ',3.5],['ÇAP',3.5],['ADET',3.5],['BOY (cm)',5.5],['TOPLAM (m)',6.5],['AĞIRLIK (kg)',7]].map(([a,w])=>[a,w*ts]);
+ const tw=cols.reduce((t,c)=>t+c[1],0),rh=1.7*ts;let tx=xs,ty=y;
+ T(tx,ty,'DONATI METRAJI',1.2*th,'YAZI','l','m');ty-=1.8*th;
+ const rowsT=[cols.map(c=>c[0]),...poz.map(p=>{const tm=p.n*p.L/100;return[`P${p.no}`,`%%c${p.d}`,p.n,p.L,tm.toFixed(2),(tm*0.00617*p.d*p.d).toFixed(2)]})];
+ const tot=poz.reduce((t,p)=>t+p.n*p.L/100*0.00617*p.d*p.d,0);rowsT.push(['','','','','TOPLAM',tot.toFixed(2)]);
+ for(let r=0;r<=rowsT.length;r++)L(tx,ty-r*rh,tx+tw,ty-r*rh,'TABLO');
+ let cx=tx;for(let c=0;c<=cols.length;c++){L(cx,ty,cx,ty-rowsT.length*rh,'TABLO');if(c<cols.length)cx+=cols[c][1]}
+ rowsT.forEach((row,r)=>{let cx2=tx;row.forEach((v,c)=>{T(cx2+cols[c][1]/2,ty-(r+0.5)*rh,v,r===0?0.75*ts:0.85*ts,'YAZI','c','m');cx2+=cols[c][1]})});
+ const nx=tx+tw+4*ts;T(nx,ty,'NOTLAR (TBDY 2018 / TS 500)',th,'YAZI','l','m');
+ [`Beton: ${g.bet}   Donatı: ${g.cel}   Net paspayı: ${g.pas} cm`,
+  `Sarılma bölgesi: mesnet yüzünden 2h, ilk etriye yüzden 5 cm, s ≤ min(d/4, 8Ø, 150 mm) (7.4.4)`,
+  `Özel deprem etriyeleri: 135° kanca, iç büküm çapı ≥ 5Ø, kanca düz boyu ≥ 6Ø ve 80 mm (7.2.8)`,
+  `Uç mesnette boyuna donatı kolon çekirdeğinin karşı yüzüne uzatılıp 90° bükülür: yatay ≥ 0,4ℓb, düşey ≥ 12Ø, toplam ≥ ℓb (7.4.3.1b)`,
+  `Sarılma bölgelerinde ve kolon-kiriş birleşim bölgelerinde bindirmeli ek yapılmaz (7.4.3.2)`,
+  `Alt donatı eklerinde ek boyunca etriye aralığı ≤ min(h/4, 100 mm); bindirme l₀ = 1,5ℓb (TS 500)`,
+  `ℓb = 0,12·(fyd/fctd)·Ø ≥ 20Ø (TS 500 9.1);  fctd = ${AK.f2(M.fctd)} MPa, fyd = ${AK.f1(M.fyd)} MPa`,
+  `Ölçüler cm, çaplar mm`].forEach((t,k)=>T(nx,ty-(k+1.3)*1.6*ts,`${k+1}. ${t}`,0.85*ts,'YAZI','l','m'));
+ return{E,tot}}
+
+/* ---------- DXF ---------- */
+const CP={'Ç':0xC7,'ç':0xE7,'Ğ':0xD0,'ğ':0xF0,'İ':0xDD,'ı':0xFD,'Ö':0xD6,'ö':0xF6,'Ş':0xDE,'ş':0xFE,'Ü':0xDC,'ü':0xFC,'Ø':0xD8,'ø':0xF8,'°':0xB0,'×':0xD7,'–':0x96,'—':0x97,'·':0xB7,'₁':0x31,'₂':0x32};
+const PRE={'ℓ':'l','₀':'0','≥':'>=','≤':'<=','…':'...','’':"'",'₁':'1','₂':'2','φ':'%%c'};
+function enc(s){s=s.replace(/[ℓ₀≥≤…’₁₂φ]/g,c=>PRE[c]);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);b[i]=c<128?c:(CP[s[i]]??63)}return b}
+const LAY={'AKS':[1,'CENTER'],'BETON':[7],'MESNET':[8],'DONATI':[1],'ETRIYE':[4],'OLCU':[3],'YAZI':[7],'KESIT':[6],'TABLO':[7]};
+function dxf(E,th,ext){const o=[];const p=(c,v)=>o.push(String(c),typeof v==='number'?(+v.toFixed(4)).toString():v);
+ p(0,'SECTION');p(2,'HEADER');p(9,'$ACADVER');p(1,'AC1009');p(9,'$DWGCODEPAGE');p(3,'ANSI_1254');p(9,'$INSBASE');p(10,0);p(20,0);p(30,0);
+ p(9,'$EXTMIN');p(10,ext[0]);p(20,ext[1]);p(30,0);p(9,'$EXTMAX');p(10,ext[2]);p(20,ext[3]);p(30,0);p(9,'$LTSCALE');p(40,1);p(9,'$TEXTSTYLE');p(7,'STANDARD');p(0,'ENDSEC');
+ p(0,'SECTION');p(2,'TABLES');
+ p(0,'TABLE');p(2,'LTYPE');p(70,2);
+ p(0,'LTYPE');p(2,'CONTINUOUS');p(70,0);p(3,'Solid line');p(72,65);p(73,0);p(40,0);
+ const d1=2*th,g1=0.5*th,d2=0.5*th;p(0,'LTYPE');p(2,'CENTER');p(70,0);p(3,'Center ____ _ ____ _');p(72,65);p(73,4);p(40,d1+g1+d2+g1);p(49,d1);p(49,-g1);p(49,d2);p(49,-g1);
+ p(0,'ENDTAB');
+ p(0,'TABLE');p(2,'LAYER');p(70,Object.keys(LAY).length+1);
+ p(0,'LAYER');p(2,'0');p(70,0);p(62,7);p(6,'CONTINUOUS');
+ for(const [k,[c,lt]] of Object.entries(LAY)){p(0,'LAYER');p(2,k);p(70,0);p(62,c);p(6,lt||'CONTINUOUS')}
+ p(0,'ENDTAB');
+ p(0,'TABLE');p(2,'STYLE');p(70,1);p(0,'STYLE');p(2,'STANDARD');p(70,0);p(40,0);p(41,0.9);p(50,0);p(71,0);p(42,th);p(3,'arial.ttf');p(4,'');p(0,'ENDTAB');
+ p(0,'ENDSEC');
+ p(0,'SECTION');p(2,'BLOCKS');p(0,'ENDSEC');
+ p(0,'SECTION');p(2,'ENTITIES');
+ for(const e of E){
+  if(e.t==='L'){p(0,'LINE');p(8,e.ly);p(10,e.a[0]);p(20,e.a[1]);p(30,0);p(11,e.a[2]);p(21,e.a[3]);p(31,0)}
+  else if(e.t==='C'){p(0,'CIRCLE');p(8,e.ly);p(10,e.x);p(20,e.y);p(30,0);p(40,e.r)}
+  else if(e.t==='T'){const ha={l:0,c:1,r:2}[e.al],va={b:1,m:2,t:3}[e.va];p(0,'TEXT');p(8,e.ly);p(10,e.x);p(20,e.y);p(30,0);p(40,e.h);p(1,e.s);if(e.rot)p(50,e.rot);p(41,0.9);p(7,'STANDARD');p(72,ha);p(11,e.x);p(21,e.y);p(31,0);p(73,va)}}
+ p(0,'ENDSEC');p(0,'EOF');return o.join('\r\n')+'\r\n'}
+function bbox(E){let a=[1e9,1e9,-1e9,-1e9];const u=(x,y)=>{a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)};
+ for(const e of E){if(e.t==='L'){u(e.a[0],e.a[1]);u(e.a[2],e.a[3])}else if(e.t==='C'){u(e.x-e.r,e.y-e.r);u(e.x+e.r,e.y+e.r)}else{const w=e.s.length*e.h*0.62;const dx=e.al==='l'?[0,w]:e.al==='r'?[-w,0]:[-w/2,w/2];if(e.rot){u(e.x-e.h,e.y+dx[0]);u(e.x+e.h,e.y+dx[1])}else{u(e.x+dx[0],e.y-e.h);u(e.x+dx[1],e.y+e.h)}}}return a}
+
+/* ---------- önizleme ---------- */
+const COL={AKS:'#c1121f',BETON:'var(--ink)',MESNET:'var(--mut)',DONATI:'#e8590c',ETRIYE:'#1c7ed6',OLCU:'#2b8a3e',YAZI:'var(--ink)',KESIT:'#ae3ec9',TABLO:'var(--ink)'};
+let zoom=null,last=null;
+function preview(E,bb){const pad=0.03*Math.max(bb[2]-bb[0],bb[3]-bb[1]);const x0=bb[0]-pad,y0=-bb[3]-pad,w=bb[2]-bb[0]+2*pad,h=bb[3]-bb[1]+2*pad;
+ const sv=$('pv'),wrap=$('pvw');const fit=Math.max(200,wrap.clientWidth-2)/w;const k=zoom??fit;
+ sv.setAttribute('viewBox',`${x0} ${y0} ${w} ${h}`);sv.setAttribute('width',Math.round(w*k));sv.setAttribute('height',Math.round(h*k));
+ const sw=1.2/k;let s='';const by={};
+ for(const e of E){const c=COL[e.ly]||'var(--ink)';
+  if(e.t==='L')(by[e.ly]=by[e.ly]||[]).push(`M${+e.a[0].toFixed(2)} ${+(-e.a[1]).toFixed(2)}L${+e.a[2].toFixed(2)} ${+(-e.a[3]).toFixed(2)}`);
+  else if(e.t==='C')s+=e.ly==='DONATI'?`<circle cx="${e.x.toFixed(2)}" cy="${(-e.y).toFixed(2)}" r="${e.r.toFixed(2)}" fill="${c}"/>`:`<circle cx="${e.x.toFixed(2)}" cy="${(-e.y).toFixed(2)}" r="${e.r.toFixed(2)}" fill="none" stroke="${c}" stroke-width="${sw}"/>`;
+  else{const an={l:'start',c:'middle',r:'end'}[e.al],bl={b:'alphabetic',m:'central',t:'hanging'}[e.va];
+   s+=`<text x="${e.x.toFixed(2)}" y="${(-e.y).toFixed(2)}" font-size="${(e.h/0.72).toFixed(2)}" fill="${c}" text-anchor="${an}" dominant-baseline="${bl}" font-family="Arial,Inter,sans-serif"${e.rot?` transform="rotate(${-e.rot} ${e.x.toFixed(2)} ${(-e.y).toFixed(2)})"`:''}>${esc(e.s.replace(/%%c/g,'Ø'))}</text>`}}
+ let paths='';for(const [ly,a] of Object.entries(by))paths+=`<path d="${a.join('')}" stroke="${COL[ly]}" stroke-width="${(ly==='DONATI'?2.2:ly==='BETON'?1.6:1)*sw}" fill="none"${ly==='AKS'?` stroke-dasharray="${8*sw*6} ${2*sw*6} ${2*sw*6} ${2*sw*6}"`:''}/>`;
+ sv.innerHTML=paths+s}
+
+/* ---------- şematik giriş ---------- */
+const SPW=330,LW=130,SX=i=>LW+80+i*SPW;
+function fo(x,y,w,h,html){return `<foreignObject x="${x}" y="${y}" width="${w}" height="${h}">${html}</foreignObject>`}
+const inp=(k,v,cls='',t='text',lab='',st2='')=>`<input class="ei ${cls}" data-k="${k}" type="${t}" value="${esc(v)}" aria-label="${esc(lab)}" title="${esc(lab)}"${t==='number'?' step="any"':''}${st2}>`;
+function editor(){
+ const n=st.spans.length,W=LW+160+n*SPW,H=420,sv=$('ed');sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.setAttribute('width',W);sv.setAttribute('height',H);
+ const tx=(x,y,t,o={})=>AK.txt(x,y,t,{s:12,...o});
+ let s=`<rect x="0" y="0" width="${LW}" height="${H}" fill="var(--bg)" opacity=".6"/>`;
+ [['Aks adı',30],['Aks arası (cm)',75],['Üst ilave',118],['Kiriş',178],['Alt ilave',262],['b / h (cm) ·',300],['mesnet tipi',315],['Etriye Ø/s₁/s₂ ·',342],['gen. / kaçıklık',357],['Taşıyan kiriş',388],['b / h (cm)',403]].forEach(([t,y])=>s+=tx(10,y,t,{c:'var(--mut)'}));
+ const yT=150;
+ // kiriş gövdesi
+ st.spans.forEach((sp,j)=>{const x0=SX(j),x1=SX(j+1),hb=Math.max(30,Math.min(70,num(sp.h,60)*0.75)),kl=st.sups[j].tip==='yok',kr=st.sups[j+1].tip==='yok';
+  s+=`<rect x="${x0}" y="${yT}" width="${x1-x0}" height="${hb}" fill="var(--plate)" stroke="var(--steel)" stroke-width="1.2"/>`;
+  s+=`<line x1="${x0+6}" y1="${yT+6}" x2="${x1-6}" y2="${yT+6}" stroke="var(--ink)" stroke-width="2"/>`;
+  s+=`<line x1="${x0+6}" y1="${yT+hb-6}" x2="${x1-6}" y2="${yT+hb-6}" stroke="var(--ink)" stroke-width="2"/>`;
+  if(!kl&&!kr)s+=`<line x1="${x0+0.17*SPW}" y1="${yT+hb-13}" x2="${x1-0.17*SPW}" y2="${yT+hb-13}" stroke="var(--steel)" stroke-width="3"/>`;
+  s+=`<line x1="${x0+SPW/2}" y1="${yT+hb+4}" x2="${x0+SPW/2}" y2="246" stroke="var(--steel)" stroke-dasharray="3 3"/>`;
+  // aks arası ölçü
+  s+=`<line x1="${x0}" y1="73" x2="${x1}" y2="73" stroke="var(--mut)" marker-start="url(#ar)" marker-end="url(#ar)"/>`;
+  s+=fo(x0+SPW/2-50,58,100,32,inp(`spans.${j}.L`,sp.L,'','number','Aks arası (cm)'));
+  s+=fo(x0+SPW/2-60,246,120,32,inp(`spans.${j}.ai`,sp.ai,'ai','text','Açıklık alt ilavesi'));
+  s+=fo(x0+SPW/2-68,288,64,32,inp(`spans.${j}.b`,sp.b,'','number','Genişlik b (cm)'))+fo(x0+SPW/2+4,288,64,32,inp(`spans.${j}.h`,sp.h,'','number','Yükseklik h (cm)'));
+  s+=fo(x0+SPW/2-94,330,64,32,`<select class="ei" data-k="spans.${j}.ed" aria-label="Etriye çapı" title="Etriye çapı">${[8,10,12,14].map(d=>`<option value="${d}"${+sp.ed===d?' selected':''}>Ø${d}</option>`).join('')}</select>`)
+   +fo(x0+SPW/2-26,330,58,32,inp(`spans.${j}.s1`,sp.s1,'','number','Sıklaştırma aralığı s₁ (cm)'))+fo(x0+SPW/2+36,330,58,32,inp(`spans.${j}.s2`,sp.s2,'','number','Orta bölge aralığı s₂ (cm)'));
+ });
+ // mesnetler
+ st.sups.forEach((u,i)=>{const x=SX(i),n_=st.spans.length,hbL=st.spans[i-1]?Math.max(30,Math.min(70,num(st.spans[i-1].h,60)*0.75)):0,hbR=st.spans[i]?Math.max(30,Math.min(70,num(st.spans[i].h,60)*0.75)):0,hb=Math.max(hbL,hbR);
+  const off=Math.max(-40,Math.min(40,num(u.kac)*0.8)),cx=x+off,w=u.tip==='perde'?64:u.tip==='kiris'?34:Math.max(24,Math.min(56,num(u.w,40)*0.8));
+  s+=`<line x1="${x}" y1="46" x2="${x}" y2="${yT+hb+30}" stroke="var(--bad)" stroke-dasharray="10 3 2 3"/>`;
+  if(u.tip==='kolon'||u.tip==='perde')s+=`<rect x="${cx-w/2}" y="${yT-38}" width="${w}" height="${hb+76}" fill="var(--conc)" stroke="var(--mut)"/>`+(u.tip==='perde'?tx(cx,yT-26,'PERDE',{a:'middle',s:10}):'');
+  else if(u.tip==='kiris'){const hk=Math.max(30,Math.min(90,num(u.hk,60)*0.75));s+=`<rect x="${cx-w/2}" y="${yT}" width="${w}" height="${hk}" fill="var(--conc)" stroke="var(--mut)"/><path d="M${cx-w/2} ${yT}L${cx+w/2} ${yT+hk}M${cx+w/2} ${yT}L${cx-w/2} ${yT+hk}" stroke="var(--mut)"/>`}
+  s+=`<circle cx="${x}" cy="26" r="20" fill="var(--bg)" stroke="var(--bad)" stroke-width="1.5"/>`+fo(x-17,13,34,26,inp(`sups.${i}.aks`,u.aks,'ax','text','Aks adı'));
+  if(u.tip!=='yok'){
+   const l=st.spans[i-1]?0.27*SPW:0,r=st.spans[i]?0.27*SPW:0;s+=`<line x1="${x-l-(l?0:-6)}" y1="${yT+12}" x2="${x+r-(r?0:6)}" y2="${yT+12}" stroke="var(--bad)" stroke-width="3"/><line x1="${x}" y1="134" x2="${x}" y2="${yT+10}" stroke="var(--bad)"/>`;
+   s+=fo(x-55,100,110,32,inp(`sups.${i}.ui`,u.ui,'ui','text','Mesnet üst ilavesi'))}
+  const opts=[['kolon','Kolon'],['perde','Perde'],['kiris','Kiriş'],...(i===0||i===n_?[['yok','Serbest uç']]:[])];
+  s+=fo(x-60,288,120,32,`<select class="ei" data-k="sups.${i}.tip" aria-label="Mesnet tipi" title="Mesnet tipi">${opts.map(([v,t])=>`<option value="${v}"${u.tip===v?' selected':''}>${t}</option>`).join('')}</select>`);
+  if(u.tip!=='yok'){s+=fo(x-60,330,56,32,inp(`sups.${i}.w`,u.w,'','number','Mesnet genişliği, kiriş doğrultusunda (cm)'))+fo(x+4,330,56,32,inp(`sups.${i}.kac`,u.kac,'','number','Aks kaçıklığı (cm), sağa +'));
+   if(u.tip==='kiris')s+=fo(x-30,372,60,32,inp(`sups.${i}.hk`,u.hk,'','number','Taşıyan kiriş yüksekliği (cm)'))}
+ });
+ sv.innerHTML=AK.defs()+s;
+}
+function setK(k,v){const [a,i,f]=k.split('.');st[a][+i][f]=v}
+$('ed').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;setK(k,e.target.value);run()});
+$('ed').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;setK(k,e.target.value);if(e.target.tagName==='SELECT'){editor();const el=$('ed').querySelector(`[data-k="${k}"]`);el&&el.focus()}run()});
+$('f').addEventListener('input',e=>{if(e.target.id==='n'){syncN();editor()}run()});
+$('f').addEventListener('change',e=>{if(e.target.id==='n'){$('n').value=st.spans.length;syncN();editor();run()}});
+
+function run(){
+ const Mo=model(),D=drawing(Mo),bb=bbox(D.E);last={Mo,D,bb};
+ preview(D.E,bb);
+ $('warns').innerHTML=Mo.W.map(w=>`<p class="warn" style="color:var(--mut)">${w}</p>`).join('');
+ const bad=Mo.K.filter(k=>!k.ok).length;
+ $('chk').tBodies[0].innerHTML=Mo.K.map(k=>`<tr><td>${k.name}</td><td class="n">${k.val}</td><td>${k.lim}</td><td>${k.ref}</td><td style="color:${k.ok?'var(--ok)':'var(--bad)'};font-weight:600">${k.ok?'Uygun':'Uygun değil'}</td></tr>`).join('');
+ $('stat').innerHTML=`${Mo.poz.length} poz · toplam ${AK.f1(D.tot)} kg donatı · <span style="color:${bad?'var(--bad)':'var(--ok)'};font-weight:600">${bad?bad+' TBDY kontrolü uygun değil':'TBDY kontrolleri uygun'}</span>`;
+ $('met').tBodies[0].innerHTML=Mo.poz.map(p=>{const tm=p.n*p.L/100;return `<tr><td>P${p.no}</td><td>${p.yer.join('; ')}</td><td class="n">Ø${p.d}</td><td class="n">${p.n}</td><td class="n">${p.L}</td><td class="n">${AK.f2(tm)}</td><td class="n">${AK.f2(tm*0.00617*p.d*p.d)}</td></tr>`}).join('');
+ $('met').tFoot.innerHTML=`<tr><th colspan="6">Toplam</th><th class="n" style="color:var(--ink)">${AK.f2(D.tot)} kg</th></tr>`;
+ try{const g={};GIDS.forEach(i=>g[i]=$(i).value);localStorage.setItem(KEY,JSON.stringify({spans:st.spans,sups:st.sups,g}))}catch(e){}
+}
+$('dl').addEventListener('click',()=>{if(!last)return;const {Mo,D,bb}=last;const txt=dxf(D.E,0.25*Mo.g.S,bb);
+ const blob=new Blob([enc(txt)],{type:'application/dxf'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`${Mo.g.ad.replace(/[^\wçğıöşüÇĞİÖŞÜ-]+/g,'_')}.dxf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('reset').addEventListener('click',()=>{st=JSON.parse(JSON.stringify(DEF));GIDS.forEach(i=>$(i).value=GDEF[i]);zoom=null;editor();run()});
+const zf=()=>{const w=$('pv').viewBox.baseVal.width;return Math.max(200,$('pvw').clientWidth-2)/w};
+$('zi').addEventListener('click',()=>{zoom=(zoom??zf())*1.5;run()});$('zo').addEventListener('click',()=>{zoom=Math.max(zf()*0.5,(zoom??zf())/1.5);run()});$('zf').addEventListener('click',()=>{zoom=null;run()});
+new ResizeObserver(()=>{if(last&&zoom==null)preview(last.D.E,last.bb)}).observe($('pvw'));
+window.__kiris={model,drawing,dxf,bbox,enc,st:()=>st};
+$('n').value=st.spans.length;syncN();editor();run();
+}
+</script>
+</body>
+</html>
