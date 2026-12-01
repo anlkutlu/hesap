@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kolon Taban Plakası Hesabı · Anıl Kutlu</title>
+<meta name="description" content="Eksenel basınç altındaki I/H kolon taban plakasında beton ezilme dayanımı ve gerekli plaka kalınlığı. AISC Design Guide 1 / AISC 360-16 J8 / ÇYY 2016 (GKT-YDKT).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ortak.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
+  <h1>Kolon taban plakası hesabı</h1>
+  <p>Eksenel basınç altındaki I/H kolon taban plakasında beton ezilme dayanımı ve gerekli plaka kalınlığı. AISC Design Guide 1 / AISC 360-16 J8 / ÇYY 2016 (GKT-YDKT).</p>
+  <nav id="toolnav" aria-label="Hesap araçları"></nav>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Tasarım yöntemi</legend>
+    <div class="seg" role="radiogroup" aria-label="Tasarım yöntemi">
+      <label><input type="radio" name="method" value="ASD" checked><span>GKT (ASD)</span></label>
+      <label><input type="radio" name="method" value="LRFD"><span>YDKT (LRFD)</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Kolon</legend>
+    <div class="row">
+      <label><b>Profil serisi</b><select id="fam"><option>HEA</option><option selected>HEB</option><option>IPE</option><option value="X">Özel</option></select></label>
+      <label><b>Profil</b><select id="sz"></select></label>
+      <label><b>Kesit yüksekliği d (mm)</b><input id="dd" type="number" min="50" step="1" value="300"></label>
+      <label><b>Başlık genişliği b<sub>f</sub> (mm)</b><input id="bf" type="number" min="40" step="1" value="300"></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Taban plakası</legend>
+    <div class="row">
+      <label><b>N, d yönünde boy (mm)</b><input id="N" type="number" min="1" step="5" value="450"></label>
+      <label><b>B, b<sub>f</sub> yönünde en (mm)</b><input id="B" type="number" min="1" step="5" value="450"></label>
+      <label><b>Plaka kalınlığı t<sub>p</sub> (mm)</b><input id="tp" type="number" min="1" step="1" value="36"></label>
+      <label><b>Plaka çeliği</b><select id="fy"><option value="235">S235 (F<sub>y</sub> 235)</option><option value="275">S275 (F<sub>y</sub> 275)</option><option value="355">S355 (F<sub>y</sub> 355)</option></select></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Beton mesnet</legend>
+    <div class="row">
+      <label><b>Beton sınıfı</b><select id="fc"><option value="20">C20/25</option><option value="25" selected>C25/30</option><option value="30">C30/37</option><option value="35">C35/45</option><option value="40">C40/50</option></select></label>
+      <label><b>Mesnet alanı A₂ (mm × mm)</b><span style="display:flex;gap:6px"><input id="L2" type="number" min="1" step="10" value="700" aria-label="Mesnet boyu"><input id="B2" type="number" min="1" step="10" value="700" aria-label="Mesnet eni"></span></label>
+    </div>
+    <p class="hint">A₂: plakayla geometrik benzer, en büyük beton mesnet alanı (kolon altı veya temel üst yüzü).</p>
+  </fieldset>
+
+  <fieldset><legend>Eksenel yük</legend>
+    <div class="row">
+      <label><b>Basınç P (kN)</b><input id="P" type="number" min="0" step="10" value="1500"></label>
+    </div>
+    <p class="hint" id="loadHint"></p>
+  </fieldset>
+</form>
+
+<section class="right" aria-live="polite">
+  <div class="fig"><svg id="sv" role="img" aria-label="Taban plakası plan görünüşü"></svg></div>
+  <div class="verdict">
+    <div><div class="lab">En büyük kullanım oranı</div><div class="big" id="big">–</div></div>
+    <span class="pill" id="pill">–</span>
+  </div>
+  <div class="lab" id="gov"></div>
+  <ul class="checks" id="checks"></ul>
+  <div id="warns"></div>
+  <div class="btns"><button type="button" id="copy">Hesap özetini kopyala</button><button type="button" class="ghost" id="reset">Örnek değerlere dön</button></div>
+</section>
+</div></main>
+
+<section class="band detail"><div class="wrap">
+  <h2>Ayrıntılı hesap</h2>
+  <p class="note" id="basis"></p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Kontrol</th><th>Bağıntı</th><th>Etki</th><th>Dayanım</th><th>Oran</th></tr></thead><tbody></tbody></table></div>
+  <div id="geowrap"><h2 style="margin-top:32px;font-size:24px">Boyut ve mesafe kontrolü</h2>
+  <div class="scroll"><table class="stack" id="geo"><thead><tr><th>Ölçü</th><th>Değer</th><th>Sınır</th><th>Durum</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="note">Yalnızca eksenel basınç dikkate alınır; moment, çekme (ankraj bulonu) ve kesme (kayma takozu/sürtünme) kontrolleri ayrıca yapılmalıdır. Grout kalınlığı ve ankraj yerleşimi kontrol edilmemiştir. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
+</div></footer>
+
+<script src="/ortak.js"></script>
+<script>
+{
+const {$,f1,f2,v,radio}=AK;
+const PROF={
+ HEA:{100:[96,100,8,5],120:[114,120,8,5],140:[133,140,8.5,5.5],160:[152,160,9,6],180:[171,180,9.5,6],200:[190,200,10,6.5],220:[210,220,11,7],240:[230,240,12,7.5],260:[250,260,12.5,7.5],280:[270,280,13,8],300:[290,300,14,8.5],320:[310,300,15.5,9],340:[330,300,16.5,9.5],360:[350,300,17.5,10],400:[390,300,19,11],450:[440,300,21,11.5],500:[490,300,23,12],550:[540,300,24,12.5],600:[590,300,25,13]},
+ HEB:{100:[100,100,10,6],120:[120,120,11,6.5],140:[140,140,12,7],160:[160,160,13,8],180:[180,180,14,8.5],200:[200,200,15,9],220:[220,220,16,9.5],240:[240,240,17,10],260:[260,260,17.5,10],280:[280,280,18,10.5],300:[300,300,19,11],320:[320,300,20.5,11.5],340:[340,300,21.5,12],360:[360,300,22.5,12.5],400:[400,300,24,13.5],450:[450,300,26,14],500:[500,300,28,14.5],550:[550,300,29,15],600:[600,300,30,15.5]},
+ IPE:{160:[160,82,7.4,5],180:[180,91,8,5.3],200:[200,100,8.5,5.6],220:[220,110,9.2,5.9],240:[240,120,9.8,6.2],270:[270,135,10.2,6.6],300:[300,150,10.7,7.1],330:[330,160,11.5,7.5],360:[360,170,12.7,8],400:[400,180,13.5,8.6],450:[450,190,14.6,9.4],500:[500,200,16,10.2],550:[550,210,17.2,11.1],600:[600,220,19,12]}};
+let fillFam=null;
+function syncProfile(){
+ const fam=$('fam').value,custom=fam==='X';
+ if(fillFam!==fam){const prev=$('sz').value;fillFam=fam;
+  if(custom)$('sz').innerHTML='<option value="">—</option>';
+  else{const ks=Object.keys(PROF[fam]),sel=ks.includes(prev)?prev:(ks.includes('300')?'300':ks[0]);
+   $('sz').innerHTML=ks.map(k=>`<option value="${k}"${k===sel?' selected':''}>${fam} ${k}</option>`).join('')}}
+ $('sz').disabled=custom;$('dd').readOnly=!custom;$('bf').readOnly=!custom;
+ if(!custom){const p=PROF[fam][$('sz').value];if(p){$('dd').value=p[0];$('bf').value=p[1]}}
+}
+syncProfile();
+
+AK.init({key:'taban',
+ prep:()=>{syncProfile();
+  $('loadHint').textContent=radio('method')==='LRFD'?'YDKT: arttırılmış (faktörlü) eksenel yük P_u.':'GKT: servis yükü kombinasyonundan eksenel yük P_a.'},
+ read:()=>{const fam=$('fam').value,p=fam!=='X'?PROF[fam][$('sz').value]:null;
+  return{method:radio('method'),fam,sz:$('sz').value,d:v('dd'),bf:v('bf'),tf:p?p[2]:0.06*v('bf'),tw:p?p[3]:0.035*v('dd'),
+   N:v('N'),B:v('B'),tp:v('tp'),Fy:v('fy'),fc:v('fc'),L2:v('L2'),B2:v('B2'),P:v('P')}},
+ calc:I=>{
+  const L=I.method==='LRFD',A1=I.B*I.N,A2=Math.max(A1,I.L2*I.B2),r=Math.min(2,Math.sqrt(A2/A1));
+  const Pp=Math.min(0.85*I.fc*A1*r,1.7*I.fc*A1)/1000,Ppd=L?0.65*Pp:Pp/2.31;
+  const m=(I.N-0.95*I.d)/2,n=(I.B-0.8*I.bf)/2,np=Math.sqrt(I.d*I.bf)/4;
+  const X=Math.min(1,(4*I.d*I.bf/((I.d+I.bf)**2))*I.P/Ppd);
+  const lam=Math.min(1,2*Math.sqrt(X)/(1+Math.sqrt(Math.max(0,1-X))));
+  const l=Math.max(m,n,lam*np,0);
+  const treq=L?l*Math.sqrt(2*I.P*1000/(0.9*I.Fy*I.B*I.N)):l*Math.sqrt(2*I.P*1000*1.67/(I.Fy*I.B*I.N));
+  const fp=I.P*1000/A1;
+  const R=[
+   ['Beton ezilmesi',`P<sub>p</sub> = 0,85·f′<sub>c</sub>·A₁·√(A₂/A₁) ≤ 1,7·f′<sub>c</sub>·A₁; ${L?'φ<sub>c</sub> = 0,65':'Ω<sub>c</sub> = 2,31'}, √(A₂/A₁) = ${f2(r)}`,I.P,Ppd,'kN'],
+   ['Plaka kalınlığı',`t<sub>min</sub> = ℓ·√(${L?'2·P<sub>u</sub>/(0,9·F<sub>y</sub>·B·N)':'2·P<sub>a</sub>·Ω/(F<sub>y</sub>·B·N)'}); ℓ = max(m, n, λn′) = ${f1(l)} mm`,treq,I.tp,'mm']];
+  const W=[];if(I.L2*I.B2<A1)W.push('Mesnet alanı plaka alanından küçük girildi; A₂ = A₁ alındı.');
+  if(m<0||n<0)W.push('Plaka kolon kesitinden küçük: N ≥ d ve B ≥ b<sub>f</sub> olmalı.');
+  const G=[['N (plaka boyu)',I.N,I.d,'d','≥'],['B (plaka eni)',I.B,I.bf,'b<sub>f</sub>','≥'],['Mesnet boyu',I.L2,I.N,'N','≥'],['Mesnet eni',I.B2,I.B,'B','≥']];
+  const basis=`AISC Design Guide 1 (2. baskı) ve AISC 360-16 J8, ${L?'YDKT':'GKT'}. A₁ = B·N = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², f′<sub>c</sub> = ${I.fc} MPa (silindir dayanımı f<sub>ck</sub>). m = (N − 0,95d)/2 = ${f1(m)} mm, n = (B − 0,8b<sub>f</sub>)/2 = ${f1(n)} mm, n′ = √(d·b<sub>f</sub>)/4 = ${f1(np)} mm, X = ${f2(X)}, λ = ${f2(lam)}. Ortalama taban basıncı f<sub>p</sub> = ${f2(fp)} MPa.`;
+  return{R,G,W,basis,gov:`gerekli t = ${f1(treq)} mm, mevcut t = ${I.tp} mm`,m,n,l};
+ },
+ summary:I=>[`AISC DG1 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
+  `Kolon ${I.fam==='X'?'özel':I.fam+' '+I.sz} (d = ${I.d}, bf = ${I.bf} mm); plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa`,
+  `Beton f'c = ${I.fc} MPa, mesnet ${I.L2}×${I.B2} mm; P = ${I.P} kN`],
+ draw:(I,C)=>{
+  const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const Lx=Math.max(I.L2,I.N),Ly=Math.max(I.B2,I.B),pad=W<520?40:56;
+  const sc=Math.max(0.01,Math.min((W-pad*2-40)/Lx,(H-60)/Ly)),cx=W/2,cy=H/2-8,X=x=>cx+x*sc,Y=y=>cy+y*sc;
+  let g=AK.defs();
+  g+=`<rect x="${X(-I.L2/2)}" y="${Y(-I.B2/2)}" width="${I.L2*sc}" height="${I.B2*sc}" fill="var(--conc)" stroke="var(--mut)" stroke-dasharray="6 4"/>`;
+  g+=`<rect x="${X(-I.N/2)+4}" y="${Y(-I.B/2)+5}" width="${I.N*sc}" height="${I.B*sc}" fill="var(--line)" opacity=".7"/>`;
+  g+=`<rect x="${X(-I.N/2)}" y="${Y(-I.B/2)}" width="${I.N*sc}" height="${I.B*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
+  const d=I.d,b=I.bf,tf=I.tf,tw=I.tw;
+  const hs=`M${X(-d/2)} ${Y(-b/2)}h${tf*sc}v${(b/2-tw/2)*sc}h${(d-2*tf)*sc}v${-(b/2-tw/2)*sc}h${tf*sc}v${b*sc}h${-tf*sc}v${-(b/2-tw/2)*sc}h${-(d-2*tf)*sc}v${(b/2-tw/2)*sc}h${-tf*sc}z`;
+  g+=`<path d="${hs}" fill="var(--bolt)"/>`;
+  const x95=0.95*d/2,y8=0.8*b/2;
+  g+=`<rect x="${X(-x95)}" y="${Y(-y8)}" width="${2*x95*sc}" height="${2*y8*sc}" fill="none" stroke="var(--acc)" stroke-dasharray="4 3"/>`;
+  if(C.m>0)g+=AK.dim(X(x95),Y(-I.B/2)-14,X(I.N/2),Y(-I.B/2)-14,`m ${f1(C.m)}`,X((x95+I.N/2)/2),Y(-I.B/2)-21);
+  if(C.n>0)g+=AK.dim(X(I.N/2)+14,Y(y8),X(I.N/2)+14,Y(I.B/2),`n ${f1(C.n)}`,X(I.N/2)+20,Y((y8+I.B/2)/2)+4,'start');
+  g+=AK.txt(X(-Lx/2),Y(Ly/2)+18,`Plaka ${I.N}×${I.B}×${I.tp} · ölçüler mm`);
+  g+=AK.txt(X(-I.L2/2)+6,Y(I.B2/2)-7,'beton mesnet A₂',{s:12});
+  s.innerHTML=g;
+ }});
+}
+</script>
+</body>
+</html>
