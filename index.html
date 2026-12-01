@@ -3,283 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cıvata Dayanım Hesabı</title>
+<title>Mühendislik Araçları · Anıl Kutlu</title>
+<meta name="description" content="Çelik birleşimler için online hesap araçları: cıvata, sürtünme etkili bulon, kolon taban plakası, mil birleşimi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1620);--ink:light-dark(#111a24,#e8eef5);--mut:light-dark(#5a6878,#9aabbd);
---line:light-dark(#d9e0e8,#26364a);--panel:light-dark(#f4f7fa,#152130);--steel:light-dark(#17324d,#8fb6dc);
---band:light-dark(#17324d,#0a1219);--acc:#e8590c;--ok:light-dark(#1f7a3d,#5cc983);--bad:light-dark(#c1121f,#ff6b6b);
---plate:light-dark(#dfe7ef,#22344a);--bolt:light-dark(#17324d,#a9c6e4)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.big{font-family:Barlow,Inter,sans-serif}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-header.band{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,36px)}
-header .brand{font:600 15px Barlow,sans-serif;opacity:.85;margin:0 0 6px}
-header .brand a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
-header h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
-header p{margin:10px 0 0;max-width:68ch;color:#c9d6e3}
-.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.right{order:-1}}
-form{display:grid;gap:18px}
-fieldset{border:0;padding:0;margin:0;display:grid;gap:10px}
-legend{font:600 17px Barlow,sans-serif;color:var(--steel);margin-bottom:6px;padding:0}
-.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
-label b{font-weight:500;color:var(--ink)}
-input,select{font:16px Inter,sans-serif;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg label{flex:1;display:block;margin:0}
-.seg input{position:absolute;opacity:0;width:1px;height:1px}
-.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 8px;text-align:center;font-size:14px;color:var(--ink);cursor:pointer;border-inline-start:1px solid var(--line);line-height:1.2}
-.seg label:first-child span{border:0}
-.seg input:checked+span{background:var(--steel);color:var(--bg);font-weight:600}
-.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:-2px}
-.hint{font-size:13px;color:var(--mut);margin:0}
-.fig{position:relative;min-height:300px;background:var(--panel);border-radius:10px;border:1px solid var(--line)}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.verdict{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 24px;margin:22px 0 6px}
-.big{font-size:clamp(52px,8vw,84px);line-height:.95;font-weight:700;white-space:nowrap}
-.verdict .lab{font-size:14px;color:var(--mut)}
-.pill{display:inline-block;font:700 18px Barlow,sans-serif;padding:6px 14px;border-radius:999px;color:#fff}
-.checks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
-.checks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
-.checks .nm{font-weight:500}
-.checks .vv{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
-.checks .sub{grid-column:1/-1;font-size:13px;color:var(--mut)}
-.meter{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
-.meter i{display:block;height:100%;border-radius:4px;transition:width .3s}
-@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
-.detail{border-top:1px solid var(--line)}
-.detail h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px}
-table{border-collapse:collapse;width:100%;font-size:15px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--mut);font-size:13px}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td code{font-size:13px;color:var(--steel)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--steel);background:var(--steel);color:var(--bg);cursor:pointer}
-button.ghost{background:transparent;color:var(--steel)}
-.note{font-size:13px;color:var(--mut);max-width:80ch}
-footer.band{background:var(--panel);border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
-footer a{color:var(--steel)}
-.warn{color:var(--bad);font-size:14px;margin:8px 0 0}
-pre,.scroll{overflow-x:auto}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="/ortak.css">
 </head>
 <body>
-<header class="band"><div class="wrap">
-  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu · Mühendislik Araçları</a></p>
-  <h1>Cıvata kesme ve çekme dayanımı hesabı</h1>
-  <p>Merkezi yüklü cıvata grubunda kesme, ezilme, çekme ve birleşik etki kontrolleri. Eurocode 3 (EN 1993-1-8) veya AISC 360-16 / ÇYY 2016 yaklaşımı ile.</p>
+<header class="band"><div class="wrap" style="padding-bottom:clamp(22px,3.5vw,44px)">
+  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu · Statik Proje</a></p>
+  <h1>Mühendislik hesap araçları</h1>
+  <p>Çelik birleşimler için tarayıcıda çalışan hesaplar. Girdileri değiştirdikçe sonuçlar, kullanım oranları ve ayrıntılı bağıntılar anında güncellenir.</p>
 </div></header>
 
-<main class="band"><div class="wrap grid">
-<form id="f" autocomplete="off">
-  <fieldset><legend>Yönetmelik</legend>
-    <div class="seg" role="radiogroup" aria-label="Yönetmelik">
-      <label><input type="radio" name="code" value="EN" checked><span>EN 1993-1-8</span></label>
-      <label><input type="radio" name="code" value="AISC"><span>AISC 360-16 / ÇYY</span></label>
-    </div>
-    <div class="seg" id="methodSeg" role="radiogroup" aria-label="Tasarım yöntemi" hidden>
-      <label><input type="radio" name="method" value="LRFD" checked><span>YDKT (LRFD)</span></label>
-      <label><input type="radio" name="method" value="ASD"><span>GKT (ASD)</span></label>
-    </div>
-  </fieldset>
-
-  <fieldset><legend>Cıvata</legend>
-    <div class="row">
-      <label><b>Çap</b><select id="d"></select></label>
-      <label><b>Sınıf</b><select id="gr"></select></label>
-    </div>
-    <div class="row">
-      <label><b>Kesme düzlemi</b><select id="thr"><option value="1">Diş düzlemde</option><option value="0">Diş dışında</option></select></label>
-      <label><b>Düzlem sayısı</b><select id="ns"><option>1</option><option>2</option></select></label>
-    </div>
-  </fieldset>
-
-  <fieldset><legend>Cıvata düzeni ve levha</legend>
-    <div class="row">
-      <label><b>Yük yönünde sıra, n₁</b><input id="n1" type="number" min="1" max="10" step="1" value="2"></label>
-      <label><b>Dik yönde sıra, n₂</b><input id="n2" type="number" min="1" max="10" step="1" value="2"></label>
-      <label><b>e₁ uç mesafesi (mm)</b><input id="e1" type="number" min="0" step="1" value="40"></label>
-      <label><b>p₁ aralık (mm)</b><input id="p1" type="number" min="0" step="1" value="70"></label>
-      <label><b>e₂ kenar mesafesi (mm)</b><input id="e2" type="number" min="0" step="1" value="35"></label>
-      <label><b>p₂ aralık (mm)</b><input id="p2" type="number" min="0" step="1" value="70"></label>
-      <label><b>Levha kalınlığı t (mm)</b><input id="t" type="number" min="1" step="1" value="10"></label>
-      <label><b>Levha çeliği</b><select id="st"><option value="360">S235 (fu 360)</option><option value="430">S275 (fu 430)</option><option value="490" selected>S355 (fu 490)</option></select></label>
-    </div>
-    <p class="hint">t: ezilmede kritik (ince) levhanın kalınlığı.</p>
-  </fieldset>
-
-  <fieldset><legend>Grup tasarım yükleri</legend>
-    <div class="row">
-      <label><b>Kesme V (kN)</b><input id="V" type="number" min="0" step="1" value="200"></label>
-      <label><b>Çekme N (kN)</b><input id="N" type="number" min="0" step="1" value="60"></label>
-    </div>
-    <p class="hint" id="loadHint">EN: γ katsayılarıyla arttırılmış tasarım yükleri.</p>
-  </fieldset>
-</form>
-
-<section class="right" aria-live="polite">
-  <div class="fig"><svg id="sv" role="img" aria-label="Cıvatalı levha detayı"></svg></div>
-  <div class="verdict">
-    <div><div class="lab">En büyük kullanım oranı</div><div class="big" id="big">–</div></div>
-    <span class="pill" id="pill">–</span>
-  </div>
-  <div class="lab" id="gov" style="color:var(--mut);font-size:14px"></div>
-  <ul class="checks" id="checks"></ul>
-  <div id="warns"></div>
-  <div class="btns"><button type="button" id="copy">Hesap özetini kopyala</button><button type="button" class="ghost" id="reset">Örnek değerlere dön</button></div>
-</section>
+<main class="band"><div class="wrap">
+  <ul class="cards" id="cards"></ul>
 </div></main>
 
-<section class="band detail"><div class="wrap">
-  <h2>Ayrıntılı hesap</h2>
-  <p class="note" id="basis"></p>
-  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Kontrol</th><th>Bağıntı</th><th>Etki</th><th>Dayanım</th><th>Oran</th></tr></thead><tbody></tbody></table></div>
-  <h2 style="margin-top:32px;font-size:24px">Geometri kontrolü</h2>
-  <div class="scroll"><table class="stack" id="geo"><thead><tr><th>Ölçü</th><th>Değer</th><th>Asgari</th><th>Durum</th></tr></thead><tbody></tbody></table></div>
-</div></section>
-
 <footer class="band"><div class="wrap">
-  <p class="note">Bu araç ön boyutlandırma ve kontrol amaçlıdır; yük grubun ağırlık merkezinden geçer (dışmerkezlik/moment dikkate alınmaz). Zımbalama, blok kesme ve levha net kesit kontrolleri ayrıca yapılmalıdır. Sonuçlar projeyi hazırlayan mühendisin sorumluluğundadır.</p>
+  <p class="note">Araçlar ön boyutlandırma ve kontrol amaçlıdır. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
   <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
 </div></footer>
 
+<script src="/ortak.js"></script>
 <script>
 {
-const $=id=>document.getElementById(id);
-// d, As (mm²), EN delik d0, AISC standart delik dh, AISC min kenar (Tablo J3.4M)
-const BOLTS=[[12,84.3,13,14,18],[16,157,18,18,22],[20,245,22,22,26],[22,303,24,24,28],[24,353,26,27,30],[27,459,30,30,34],[30,561,33,33,38]];
-const GR={'4.6':[400,240],'5.6':[500,300],'8.8':[800,640],'10.9':[1000,900]};
-$('d').innerHTML=BOLTS.map(b=>`<option value="${b[0]}"${b[0]===20?' selected':''}>M${b[0]}</option>`).join('');
-$('gr').innerHTML=Object.keys(GR).map(g=>`<option${g==='8.8'?' selected':''}>${g}</option>`).join('');
-const DEF={};document.querySelectorAll('#f input[type=number],#f select').forEach(e=>DEF[e.id]=e.value);
-
-function read(){
-  const v=id=>parseFloat($(id).value)||0;
-  return{code:document.querySelector('[name=code]:checked').value,method:document.querySelector('[name=method]:checked').value,
-    d:v('d'),gr:$('gr').value,thr:$('thr').value==='1',ns:v('ns'),n1:Math.max(1,Math.round(v('n1'))),n2:Math.max(1,Math.round(v('n2'))),
-    e1:v('e1'),p1:v('p1'),e2:v('e2'),p2:v('p2'),t:v('t'),fu:v('st'),V:v('V'),N:v('N')};
-}
-const f1=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:1,minimumFractionDigits:1});
-const f2=x=>x.toLocaleString('tr-TR',{maximumFractionDigits:2,minimumFractionDigits:2});
-
-function calc(I){
-  const B=BOLTS.find(b=>b[0]===I.d),[fub]=GR[I.gr],As=B[1],Ag=Math.PI*I.d*I.d/4,n=I.n1*I.n2;
-  const V1=I.V/n,N1=I.N/n,R=[],G=[],W=[];let basis='';
-  if(I.code==='EN'){
-    const g2=1.25,d0=B[2],A=I.thr?As:Ag,av=(I.thr&&I.gr==='10.9')?0.5:0.6;
-    const Fv=I.ns*av*fub*A/g2/1000,Ft=0.9*fub*As/g2/1000;
-    const ad=[I.e1/(3*d0)];if(I.n1>1)ad.push(I.p1/(3*d0)-0.25);
-    const adm=Math.min(...ad),ab=Math.max(0,Math.min(adm,fub/I.fu,1));
-    const kk=[2.8*I.e2/d0-1.7,2.5];if(I.n2>1)kk.push(1.4*I.p2/d0-1.7);
-    const k1=Math.max(0,Math.min(...kk)),Fb=k1*ab*I.fu*I.d*I.t/g2/1000;
-    basis=`EN 1993-1-8, γM2 = 1,25. αv = ${av}, A = ${I.thr?'Aₛ':'brüt alan'} = ${f1(A)} mm², d₀ = ${d0} mm. k₁ ve α_b uç/kenar ve iç cıvatalar için en elverişsiz değerle alınmıştır.`;
-    R.push(['Kesme',`F<sub>v,Rd</sub> = n<sub>s</sub>·α<sub>v</sub>·f<sub>ub</sub>·A/γ<sub>M2</sub>`,V1,Fv,'kN/cıvata']);
-    R.push(['Ezilme',`F<sub>b,Rd</sub> = k₁·α<sub>b</sub>·f<sub>u</sub>·d·t/γ<sub>M2</sub>; k₁ = ${f2(k1)}, α<sub>b</sub> = ${f2(ab)}`,V1,Fb,'kN/cıvata']);
-    R.push(['Çekme',`F<sub>t,Rd</sub> = 0,9·f<sub>ub</sub>·A<sub>s</sub>/γ<sub>M2</sub>`,N1,Ft,'kN/cıvata']);
-    const c=V1/Fv+N1/(1.4*Ft);
-    R.push(['Kesme + çekme',`F<sub>v,Ed</sub>/F<sub>v,Rd</sub> + F<sub>t,Ed</sub>/(1,4·F<sub>t,Rd</sub>) ≤ 1`,c,1,'']);
-    if(k1<=0)W.push('k₁ sıfır veya negatif: e₂ / p₂ çok küçük.');
-    G.push(['e₁',I.e1,1.2*d0,'1,2·d₀'],['e₂',I.e2,1.2*d0,'1,2·d₀']);
-    if(I.n1>1)G.push(['p₁',I.p1,2.2*d0,'2,2·d₀']);if(I.n2>1)G.push(['p₂',I.p2,2.4*d0,'2,4·d₀']);
-  }else{
-    const L=I.method==='LRFD',phi=0.75,Om=2.0,red=x=>L?phi*x:x/Om,dh=B[3];
-    const Fnt=0.75*fub,Fnv=(I.thr?0.45:0.563)*fub;
-    const Rv=red(I.ns*Fnv*Ag)/1000,Rt=red(Fnt*Ag)/1000;
-    const lc=[I.e1-dh/2];if(I.n1>1)lc.push(I.p1-dh);const lcm=Math.max(0,Math.min(...lc));
-    const Rb=red(Math.min(1.2*lcm*I.t*I.fu,2.4*I.d*I.t*I.fu))/1000;
-    const frv=V1*1000/(I.ns*Ag);
-    let Fp=L?1.3*Fnt-Fnt/(phi*Fnv)*frv:1.3*Fnt-Om*Fnt/Fnv*frv;Fp=Math.max(0,Math.min(Fp,Fnt));
-    const Rtc=red(Fp*Ag)/1000,s=L?'φ = 0,75 (YDKT)':'Ω = 2,00 (GKT)';
-    basis=`AISC 360-16 / ÇYY 2016, ${s}. F<sub>nt</sub> = 0,75·F<sub>ub</sub> = ${f1(Fnt)} MPa, F<sub>nv</sub> = ${I.thr?'0,45':'0,563'}·F<sub>ub</sub> = ${f1(Fnv)} MPa, A<sub>b</sub> = ${f1(Ag)} mm², delik d<sub>h</sub> = ${dh} mm. l<sub>c</sub> uç ve iç cıvatalar için en küçük değerdir.`;
-    R.push(['Kesme',`${L?'φ':''}R<sub>n</sub>${L?'':'/Ω'}, R<sub>n</sub> = F<sub>nv</sub>·A<sub>b</sub>·n<sub>s</sub>`,V1,Rv,'kN/cıvata']);
-    R.push(['Ezilme / yırtılma',`R<sub>n</sub> = 1,2·l<sub>c</sub>·t·F<sub>u</sub> ≤ 2,4·d·t·F<sub>u</sub>; l<sub>c</sub> = ${f1(lcm)} mm`,V1,Rb,'kN/cıvata']);
-    R.push(['Çekme',`R<sub>n</sub> = F<sub>nt</sub>·A<sub>b</sub>`,N1,Rt,'kN/cıvata']);
-    R.push(['Kesme + çekme',`F′<sub>nt</sub> = 1,3·F<sub>nt</sub> − ${L?'F<sub>nt</sub>/(φ·F<sub>nv</sub>)':'Ω·F<sub>nt</sub>/F<sub>nv</sub>'}·f<sub>rv</sub> = ${f1(Fp)} MPa`,N1,Rtc,'kN/cıvata']);
-    const emin=B[4],sp=2.667*I.d;
-    G.push(['e₁',I.e1,emin,'Tablo J3.4M'],['e₂',I.e2,emin,'Tablo J3.4M']);
-    if(I.n1>1)G.push(['p₁',I.p1,sp,'2⅔·d']);if(I.n2>1)G.push(['p₂',I.p2,sp,'2⅔·d']);
-  }
-  R.forEach(r=>r[5]=r[3]>0?r[2]/r[3]:(r[2]>0?Infinity:0));
-  return{R,G,W,basis,n,V1,N1};
-}
-
-function color(r){return r<=1?'var(--ok)':'var(--bad)'}
-function draw(I){
-  const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const B=BOLTS.find(b=>b[0]===I.d),d0=B[2];
-  const Lx=I.e1+(I.n1-1)*I.p1+Math.max(I.p1,3*I.d),Ly=2*I.e2+(I.n2-1)*I.p2;
-  const pad=W<520?44:60,sc=Math.min((W-pad*2-50)/Lx,(H-pad*2)/Ly);
-  const ox=pad+50,oy=(H-Ly*sc)/2,X=x=>ox+x*sc,Y=y=>oy+y*sc,sm=W<520;
-  let g=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker>
-  <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--plate)"/><stop offset="1" stop-color="var(--plate)" stop-opacity=".75"/></linearGradient></defs>`;
-  g+=`<rect x="${X(0)+4}" y="${Y(0)+5}" width="${Lx*sc}" height="${Ly*sc}" fill="var(--line)" opacity=".7"/>`;
-  g+=`<rect x="${X(0)}" y="${Y(0)}" width="${Lx*sc}" height="${Ly*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
-  g+=`<line x1="${X(Lx)}" y1="${Y(0)}" x2="${X(Lx)}" y2="${Y(Ly)}" stroke="var(--bg)" stroke-width="3" stroke-dasharray="6 5"/>`;
-  const r=Math.max(4,I.d/2*sc),rh=Math.max(5,d0/2*sc);
-  for(let i=0;i<I.n1;i++)for(let j=0;j<I.n2;j++){
-    const cx=X(I.e1+i*I.p1),cy=Y(I.e2+j*I.p2);
-    g+=`<circle cx="${cx}" cy="${cy}" r="${rh}" fill="var(--bg)" stroke="var(--line)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bolt)"/><circle cx="${cx-r*.3}" cy="${cy-r*.3}" r="${r*.35}" fill="#fff" opacity=".25"/>`;
-  }
-  const dim=(x1,y1,x2,y2,t,lx,ly)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" marker-start="url(#ar)" marker-end="url(#ar)"/><text x="${lx}" y="${ly}" font-size="${sm?12:13}" fill="var(--mut)" text-anchor="middle" font-family="Inter">${t}</text>`;
-  const ty=Y(0)-14;
-  g+=dim(X(0),ty,X(I.e1),ty,`e₁ ${I.e1}`,X(I.e1/2),ty-7);
-  if(I.n1>1)g+=dim(X(I.e1),ty,X(I.e1+I.p1),ty,`p₁ ${I.p1}`,X(I.e1+I.p1/2),ty-7);
-  const rx=X(Lx)+14;
-  g+=`<g>${dim(rx,Y(Ly-I.e2),rx,Y(Ly),'',0,0)}<text x="${rx+6}" y="${Y(Ly-I.e2/2)+4}" font-size="${sm?12:13}" fill="var(--mut)" font-family="Inter">e₂ ${I.e2}</text></g>`;
-  if(I.n2>1)g+=`${dim(rx,Y(I.e2),rx,Y(I.e2+I.p2),'',0,0)}<text x="${rx+6}" y="${Y(I.e2+I.p2/2)+4}" font-size="${sm?12:13}" fill="var(--mut)" font-family="Inter">p₂ ${I.p2}</text>`;
-  const ay=Y(Ly/2);
-  g+=`<line x1="${X(0)-6}" y1="${ay}" x2="${pad-28}" y2="${ay}" stroke="var(--acc)" stroke-width="4" marker-end="url(#la)"/><text x="${pad-30}" y="${ay-12}" font-size="${sm?13:15}" font-weight="600" fill="var(--acc)" font-family="Barlow">V ${I.V}</text>`;
-  g+=`<text x="${X(0)}" y="${Y(Ly)+24}" font-size="13" fill="var(--mut)" font-family="Inter">${I.n1}×${I.n2} = ${I.n1*I.n2} adet M${I.d} · t = ${I.t} mm · ölçüler mm</text>`;
-  s.innerHTML=g;
-}
-
-let last=null;
-function run(){
-  const I=read();$('methodSeg').hidden=I.code!=='AISC';
-  $('loadHint').textContent=I.code==='EN'?'EN: γ katsayılarıyla arttırılmış tasarım yükleri.':(I.method==='LRFD'?'YDKT: arttırılmış (faktörlü) yükler.':'GKT: servis yükü kombinasyonları.');
-  const C=calc(I);last={I,C};
-  const mx=Math.max(...C.R.map(r=>r[5]),...C.G.map(g=>g[1]>=g[2]-1e-9?0:Infinity));
-  const geoOk=C.G.every(g=>g[1]>=g[2]-1e-9),okAll=mx<=1&&geoOk;
-  const top=C.R.reduce((a,b)=>b[5]>a[5]?b:a);
-  $('big').textContent=isFinite(top[5])?f2(top[5]):'∞';$('big').style.color=color(top[5]);
-  $('pill').textContent=okAll?'YETERLİ':'YETERSİZ';$('pill').style.background=okAll?'var(--ok)':'var(--bad)';
-  $('gov').textContent=`Belirleyici: ${top[0].toLowerCase()} · cıvata başına V = ${f1(C.V1)} kN, N = ${f1(C.N1)} kN`;
-  $('checks').innerHTML=C.R.map(r=>{const p=isFinite(r[5])?Math.min(100,r[5]*100):100;
-    return`<li><span class="nm">${r[0]}</span><span class="vv" style="color:${color(r[5])}">${isFinite(r[5])?f2(r[5]):'∞'}</span><span class="meter"><i style="width:${p}%;background:${color(r[5])}"></i></span><span class="sub">${r[4]?`${f1(r[2])} / ${f1(r[3])} ${r[4]}`:'etkileşim'}</span></li>`}).join('')
-    +`<li><span class="nm">Mesafe kuralları</span><span class="vv" style="color:${geoOk?'var(--ok)':'var(--bad)'}">${geoOk?'Uygun':'Uygun değil'}</span></li>`;
-  $('warns').innerHTML=C.W.map(w=>`<p class="warn">${w}</p>`).join('');
-  $('basis').innerHTML=C.basis;
-  $('tbl').tBodies[0].innerHTML=C.R.map(r=>`<tr><td>${r[0]}</td><td><code>${r[1]}</code></td><td class="n">${r[4]?f1(r[2])+' kN':f2(r[2])}</td><td class="n">${r[4]?f1(r[3])+' kN':'1,00'}</td><td class="n" style="color:${color(r[5])};font-weight:600">${isFinite(r[5])?f2(r[5]):'∞'}</td></tr>`).join('');
-  $('geo').tBodies[0].innerHTML=C.G.map(g=>{const ok=g[1]>=g[2]-1e-9;return`<tr><td>${g[0]}</td><td class="n">${f1(g[1])} mm</td><td class="n">${f1(g[2])} mm (${g[3]})</td><td style="color:${ok?'var(--ok)':'var(--bad)'};font-weight:600">${ok?'Uygun':'Az'}</td></tr>`}).join('');
-  draw(I);
-  try{localStorage.setItem('ak-civata',JSON.stringify(Object.fromEntries([...document.querySelectorAll('#f input,#f select')].map(e=>[e.id||e.name+':'+e.value,e.type==='radio'?e.checked:e.value]))))}catch(e){}
-}
-
-try{const s=JSON.parse(localStorage.getItem('ak-civata')||'null');if(s)document.querySelectorAll('#f input,#f select').forEach(e=>{const k=e.id||e.name+':'+e.value;if(k in s){if(e.type==='radio')e.checked=s[k];else e.value=s[k]}})}catch(e){}
-
-$('f').addEventListener('input',run);$('f').addEventListener('submit',e=>e.preventDefault());
-$('reset').addEventListener('click',()=>{for(const k in DEF)$(k).value=DEF[k];document.querySelector('[name=code][value=EN]').checked=true;document.querySelector('[name=method][value=LRFD]').checked=true;run()});
-$('copy').addEventListener('click',async()=>{
-  if(!last)return;const{I,C}=last,b=$('copy');
-  const tx=[`Cıvata hesabı – ${I.code==='EN'?'EN 1993-1-8':'AISC 360-16 / ÇYY 2016 '+(I.method==='LRFD'?'YDKT':'GKT')}`,
-   `${I.n1}×${I.n2} M${I.d} ${I.gr}, ${I.ns} kesme düzlemi, ${I.thr?'diş düzlemde':'diş dışında'}; t = ${I.t} mm, levha fu = ${I.fu} MPa`,
-   `e1=${I.e1} p1=${I.p1} e2=${I.e2} p2=${I.p2} mm; V = ${I.V} kN, N = ${I.N} kN`,
-   ...C.R.map(r=>`${r[0]}: ${r[4]?f1(r[2])+' / '+f1(r[3])+' kN':''} oran ${isFinite(r[5])?f2(r[5]):'∞'}`)].join('\n');
-  try{await navigator.clipboard.writeText(tx);b.textContent='Kopyalandı'}catch(e){b.textContent='Kopyalanamadı'}
-  setTimeout(()=>b.textContent='Hesap özetini kopyala',1600);
-});
-const ro=new ResizeObserver(()=>last&&draw(last.I));ro.observe($('sv'));
-run();
+const C=document.getElementById('cards');
+C.innerHTML=AK.TOOLS.map(([u,t,d])=>`<li><a href="${u}"><b>${t}</b><span>${d}</span><em>Hesaba başla →</em></a></li>`).join('');
 }
 </script>
 </body>
