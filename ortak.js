@@ -9,7 +9,7 @@ const radio=n=>(document.querySelector(`[name=${n}]:checked`)||{}).value;
 const TOOLS=[
  ['/civata/','Cıvata kesme, çekme, ezilme','EN 1993-1-8 ve AISC 360-16 / ÇYY 2016 (GKT-YDKT). Merkezi yüklü cıvata grubu.'],
  ['/kayma-kritik/','Sürtünme etkili bulon','Yüksek dayanımlı öngermeli bulonlarda kayma dayanımı. AISC 360-16 J3.8 (GKT-YDKT).'],
- ['/taban-plakasi/','Kolon taban plakası','Eksenel basınçlı kolon taban plakası ve beton ezilmesi. AISC DG1 (GKT-YDKT).'],
+ ['/taban-plakasi/','Taban plakası ve ankraj','P, M, V altında taban plakası, ankraj bulonları, beton koni ve kenar kopması, ankraj donatısı katkısı. AISC DG1, ACI 318-19 (GKT-YDKT).'],
  ['/mil-birlesimi/','Mil birleşimi','Çekme elemanında mil (pim) birleşimi. AISC 360-16 D5, J7 (YDKT-GKT).']];
 new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.documentElement,{childList:true,subtree:true});
 function nav(){
