@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sürtünme Etkili Bulon Hesabı · Anıl Kutlu</title>
+<meta name="description" content="Öngermeli (kayma kritik) bulon grubunda kayma dayanımı, çekme etkisiyle azaltma, bulon kesmesi ve ezilme kontrolleri. AISC 360-16 J3.8 / ÇYY 2016 (GKT-YDKT).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/ortak.css">
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
+  <h1>Sürtünme etkili yüksek dayanımlı bulonlarda kayma dayanımı</h1>
+  <p>Öngermeli (kayma kritik) bulon grubunda kayma dayanımı, çekme etkisiyle azaltma, bulon kesmesi ve ezilme kontrolleri. AISC 360-16 J3.8 / ÇYY 2016 (GKT-YDKT).</p>
+  <nav id="toolnav" aria-label="Hesap araçları"></nav>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+<form id="f" autocomplete="off">
+  <fieldset><legend>Tasarım yöntemi</legend>
+    <div class="seg" role="radiogroup" aria-label="Tasarım yöntemi">
+      <label><input type="radio" name="method" value="LRFD" checked><span>YDKT (LRFD)</span></label>
+      <label><input type="radio" name="method" value="ASD"><span>GKT (ASD)</span></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Bulon ve yüzey</legend>
+    <div class="row">
+      <label><b>Çap</b><select id="d"></select></label>
+      <label><b>Sınıf</b><select id="gr"><option>8.8</option><option>10.9</option></select></label>
+      <label><b>Delik tipi</b><select id="hole"><option value="std">Standart</option><option value="ssp">Kısa oval (yüke dik)</option><option value="os">Büyük delik</option><option value="ssl">Kısa oval (yüke paralel)</option><option value="lsl">Uzun oval</option></select></label>
+      <label><b>Yüzey sınıfı</b><select id="mu"><option value="0.30">A (μ = 0,30)</option><option value="0.50">B (μ = 0,50)</option></select></label>
+      <label><b>Sürtünme yüzeyi sayısı</b><select id="ns"><option>1</option><option>2</option></select></label>
+      <label><b>Dolgu levhası</b><select id="hf"><option value="1">Yok / 1 adet</option><option value="0.85">2 veya daha fazla</option></select></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Bulon düzeni ve levha</legend>
+    <div class="row">
+      <label><b>Yük yönünde sıra, n₁</b><input id="n1" type="number" min="1" max="10" step="1" value="2"></label>
+      <label><b>Dik yönde sıra, n₂</b><input id="n2" type="number" min="1" max="10" step="1" value="2"></label>
+      <label><b>e₁ uç mesafesi (mm)</b><input id="e1" type="number" min="0" step="1" value="40"></label>
+      <label><b>p₁ aralık (mm)</b><input id="p1" type="number" min="0" step="1" value="70"></label>
+      <label><b>e₂ kenar mesafesi (mm)</b><input id="e2" type="number" min="0" step="1" value="35"></label>
+      <label><b>p₂ aralık (mm)</b><input id="p2" type="number" min="0" step="1" value="70"></label>
+      <label><b>Levha kalınlığı t (mm)</b><input id="t" type="number" min="1" step="1" value="12"></label>
+      <label><b>Levha çeliği</b><select id="st"><option value="360">S235 (fu 360)</option><option value="430">S275 (fu 430)</option><option value="490" selected>S355 (fu 490)</option></select></label>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Grup yükleri</legend>
+    <div class="row">
+      <label><b>Kesme V (kN)</b><input id="V" type="number" min="0" step="1" value="150"></label>
+      <label><b>Çekme T (kN)</b><input id="T" type="number" min="0" step="1" value="30"></label>
+    </div>
+    <p class="hint" id="loadHint"></p>
+  </fieldset>
+</form>
+
+<section class="right" aria-live="polite">
+  <div class="fig"><svg id="sv" role="img" aria-label="Sürtünme etkili bulonlu levha detayı"></svg></div>
+  <div class="verdict">
+    <div><div class="lab">En büyük kullanım oranı</div><div class="big" id="big">–</div></div>
+    <span class="pill" id="pill">–</span>
+  </div>
+  <div class="lab" id="gov"></div>
+  <ul class="checks" id="checks"></ul>
+  <div id="warns"></div>
+  <div class="btns"><button type="button" id="copy">Hesap özetini kopyala</button><button type="button" class="ghost" id="reset">Örnek değerlere dön</button></div>
+</section>
+</div></main>
+
+<section class="band detail"><div class="wrap">
+  <h2>Ayrıntılı hesap</h2>
+  <p class="note" id="basis"></p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Kontrol</th><th>Bağıntı</th><th>Etki</th><th>Dayanım</th><th>Oran</th></tr></thead><tbody></tbody></table></div>
+  <div id="geowrap"><h2 style="margin-top:32px;font-size:24px">Boyut ve mesafe kontrolü</h2>
+  <div class="scroll"><table class="stack" id="geo"><thead><tr><th>Ölçü</th><th>Değer</th><th>Sınır</th><th>Durum</th></tr></thead><tbody></tbody></table></div></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p class="note">Öngerme kuvveti T<sub>b</sub> = 0,70·f<sub>ub</sub>·A<sub>s</sub> alınmıştır (ISO 8.8 / 10.9). Büyük delik ve oval deliklerde kenar mesafesi artırımları (Tablo J3.5M) ayrıca kontrol edilmelidir. Yük grubun ağırlık merkezinden geçer. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
+</div></footer>
+
+<script src="/ortak.js"></script>
+<script>
+{
+const {$,f1,f2,v,radio}=AK;
+const BOLTS=[[12,84.3,14,16,18],[16,157,18,20,22],[20,245,22,24,26],[22,303,24,28,28],[24,353,27,30,30],[27,459,30,35,34],[30,561,33,38,38]];
+const FUB={'8.8':800,'10.9':1000};
+const HOLE={std:['Standart delik',1.00,1.50],ssp:['Kısa oval, yüke dik',1.00,1.50],os:['Büyük delik',0.85,1.76],ssl:['Kısa oval, yüke paralel',0.85,1.76],lsl:['Uzun oval',0.70,2.14]};
+$('d').innerHTML=BOLTS.map(b=>`<option value="${b[0]}"${b[0]===20?' selected':''}>M${b[0]}</option>`).join('');
+
+AK.init({key:'kayma',
+ prep:()=>{$('loadHint').textContent=radio('method')==='LRFD'?'YDKT: arttırılmış (faktörlü) yükler.':'GKT: servis yükü kombinasyonları.'},
+ read:()=>({method:radio('method'),d:v('d'),gr:$('gr').value,hole:$('hole').value,mu:v('mu'),ns:v('ns'),hf:v('hf'),
+  n1:Math.max(1,Math.round(v('n1'))),n2:Math.max(1,Math.round(v('n2'))),e1:v('e1'),p1:v('p1'),e2:v('e2'),p2:v('p2'),t:v('t'),fu:v('st'),V:v('V'),T:v('T')}),
+ calc:I=>{
+  const L=I.method==='LRFD',B=BOLTS.find(b=>b[0]===I.d),fub=FUB[I.gr],As=B[1],Ab=Math.PI*I.d*I.d/4,n=I.n1*I.n2;
+  const [hn,phs,oms]=HOLE[I.hole],dh=I.hole==='os'?B[3]:B[2];
+  const V1=I.V/n,T1=I.T/n,Du=1.13,Tb=0.7*fub*As/1000;
+  const ksc=Math.max(0,L?1-I.T/(Du*Tb*n):1-1.5*I.T/(Du*Tb*n));
+  const Rs=I.mu*Du*I.hf*Tb*I.ns*ksc,Rsd=L?phs*Rs:Rs/oms;
+  const phi=0.75,Om=2.0,red=x=>L?phi*x:x/Om;
+  const Fnt=0.75*fub,Fnv=0.45*fub;
+  const Rv=red(I.ns*Fnv*Ab)/1000;
+  const lc=[I.e1-dh/2];if(I.n1>1)lc.push(I.p1-dh);const lcm=Math.max(0,Math.min(...lc));
+  const Rb=red(Math.min(1.2*lcm*I.t*I.fu,2.4*I.d*I.t*I.fu))/1000;
+  const frv=V1*1000/(I.ns*Ab);
+  let Fp=L?1.3*Fnt-Fnt/(phi*Fnv)*frv:1.3*Fnt-Om*Fnt/Fnv*frv;Fp=Math.max(0,Math.min(Fp,Fnt));
+  const Rtc=red(Fp*Ab)/1000;
+  const R=[
+   ['Kayma (sürtünme)',`R<sub>n</sub> = μ·D<sub>u</sub>·h<sub>f</sub>·T<sub>b</sub>·n<sub>s</sub>·k<sub>sc</sub>; ${L?`φ = ${f2(phs)}`:`Ω = ${f2(oms)}`}, k<sub>sc</sub> = ${f2(ksc)}`,V1,Rsd,'kN/bulon'],
+   ['Bulon kesmesi',`R<sub>n</sub> = F<sub>nv</sub>·A<sub>b</sub>·n<sub>s</sub> (diş düzlemde)`,V1,Rv,'kN/bulon'],
+   ['Ezilme / yırtılma',`R<sub>n</sub> = 1,2·l<sub>c</sub>·t·F<sub>u</sub> ≤ 2,4·d·t·F<sub>u</sub>; l<sub>c</sub> = ${f1(lcm)} mm`,V1,Rb,'kN/bulon'],
+   ['Kesme + çekme',`F′<sub>nt</sub> = 1,3·F<sub>nt</sub> − ${L?'F<sub>nt</sub>/(φ·F<sub>nv</sub>)':'Ω·F<sub>nt</sub>/F<sub>nv</sub>'}·f<sub>rv</sub> = ${f1(Fp)} MPa`,T1,Rtc,'kN/bulon']];
+  const W=[];if(ksc<=0)W.push('Çekme kuvveti öngermeyi tamamen kaldırıyor: k<sub>sc</sub> = 0.');
+  const emin=B[4],sp=2.667*I.d,G=[['e₁',I.e1,emin,'Tablo J3.4M'],['e₂',I.e2,emin,'Tablo J3.4M']];
+  if(I.n1>1)G.push(['p₁',I.p1,sp,'2⅔·d']);if(I.n2>1)G.push(['p₂',I.p2,sp,'2⅔·d']);
+  const basis=`AISC 360-16 J3.8 / ÇYY 2016, ${L?'YDKT':'GKT'}. ${hn}: ${L?`φ = ${f2(phs)}`:`Ω = ${f2(oms)}`}, d<sub>h</sub> = ${dh} mm. μ = ${f2(I.mu)}, D<sub>u</sub> = 1,13, h<sub>f</sub> = ${f2(I.hf)}, T<sub>b</sub> = 0,70·f<sub>ub</sub>·A<sub>s</sub> = ${f1(Tb)} kN, k<sub>sc</sub> = 1 − ${L?'T<sub>u</sub>':'1,5·T<sub>a</sub>'}/(D<sub>u</sub>·T<sub>b</sub>·n<sub>b</sub>) = ${f2(ksc)}. Kesme, ezilme ve birleşik kontroller ezilme tipi birleşim olarak (φ = 0,75 / Ω = 2,00) yapılmıştır; F<sub>nt</sub> = 0,75·F<sub>ub</sub>, F<sub>nv</sub> = 0,45·F<sub>ub</sub>.`;
+  return{R,G,W,basis,gov:`bulon başına V = ${f1(V1)} kN, T = ${f1(T1)} kN, T_b = ${f1(Tb)} kN`};
+ },
+ summary:I=>[`AISC 360-16 J3.8 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
+  `${I.n1}×${I.n2} M${I.d} ${I.gr}, ${HOLE[I.hole][0]}, μ = ${I.mu}, ${I.ns} sürtünme yüzeyi, h_f = ${I.hf}; t = ${I.t} mm`,
+  `e1=${I.e1} p1=${I.p1} e2=${I.e2} p2=${I.p2} mm; V = ${I.V} kN, T = ${I.T} kN`],
+ draw:(I,C)=>{
+  const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const B=BOLTS.find(b=>b[0]===I.d),dh=I.hole==='os'?B[3]:B[2];
+  const Lx=I.e1+(I.n1-1)*I.p1+Math.max(I.p1,3*I.d),Ly=2*I.e2+(I.n2-1)*I.p2;
+  const pad=W<520?44:60,sc=Math.max(0.01,Math.min((W-pad*2-80)/Lx,(H-pad*2)/Ly));
+  const ox=pad+50,oy=(H-Ly*sc)/2,X=x=>ox+x*sc,Y=y=>oy+y*sc;
+  let g=AK.defs();
+  g+=`<rect x="${X(0)+4}" y="${Y(0)+5}" width="${Lx*sc}" height="${Ly*sc}" fill="var(--line)" opacity=".7"/>`;
+  g+=`<rect x="${X(0)}" y="${Y(0)}" width="${Lx*sc}" height="${Ly*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
+  g+=`<line x1="${X(Lx)}" y1="${Y(0)}" x2="${X(Lx)}" y2="${Y(Ly)}" stroke="var(--bg)" stroke-width="3" stroke-dasharray="6 5"/>`;
+  const r=Math.max(4,I.d/2*sc),rh=Math.max(5,dh/2*sc),slot=I.hole==='ssl'||I.hole==='lsl'?(I.hole==='lsl'?2.5:1.25)*I.d*sc/2:I.hole==='ssp'?0:0,slotv=I.hole==='ssp'?1.25*I.d*sc/2:0;
+  for(let i=0;i<I.n1;i++)for(let j=0;j<I.n2;j++){
+   const cx=X(I.e1+i*I.p1),cy=Y(I.e2+j*I.p2),hw=Math.max(rh,slot),hv=Math.max(rh,slotv);
+   g+=`<rect x="${cx-hw}" y="${cy-hv}" width="${2*hw}" height="${2*hv}" rx="${rh}" fill="var(--bg)" stroke="var(--line)"/><circle cx="${cx}" cy="${cy}" r="${r*1.45}" fill="none" stroke="var(--bolt)" stroke-width="2" opacity=".5"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bolt)"/>`;
+  }
+  const ty=Y(0)-14,rx=X(Lx)+14;
+  g+=AK.dim(X(0),ty,X(I.e1),ty,`e₁ ${I.e1}`,X(I.e1/2),ty-7);
+  if(I.n1>1)g+=AK.dim(X(I.e1),ty,X(I.e1+I.p1),ty,`p₁ ${I.p1}`,X(I.e1+I.p1/2),ty-7);
+  g+=AK.dim(rx,Y(Ly-I.e2),rx,Y(Ly),`e₂ ${I.e2}`,rx+6,Y(Ly-I.e2/2)+4,'start');
+  if(I.n2>1)g+=AK.dim(rx,Y(I.e2),rx,Y(I.e2+I.p2),`p₂ ${I.p2}`,rx+6,Y(I.e2+I.p2/2)+4,'start');
+  const ay=Y(Ly/2);
+  g+=`<line x1="${X(0)-6}" y1="${ay}" x2="${pad-28}" y2="${ay}" stroke="var(--acc)" stroke-width="4" marker-end="url(#la)"/>`+AK.txt(pad-30,ay-12,`V ${I.V}`,{s:15,w:600,c:'var(--acc)',f:'Barlow'});
+  g+=AK.txt(X(0),Y(Ly)+24,`${I.n1*I.n2} adet M${I.d} ${I.gr} · ${HOLE[I.hole][0].toLocaleLowerCase('tr-TR')} · μ = ${f2(I.mu)}`);
+  s.innerHTML=g;
+ }});
+}
+</script>
+</body>
+</html>
