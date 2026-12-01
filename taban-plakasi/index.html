@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kolon Taban Plakası Hesabı · Anıl Kutlu</title>
-<meta name="description" content="Eksenel basınç altındaki I/H kolon taban plakasında beton ezilme dayanımı ve gerekli plaka kalınlığı. AISC Design Guide 1 / AISC 360-16 J8 / ÇYY 2016 (GKT-YDKT).">
+<title>Kolon Taban Plakası ve Ankraj Hesabı · Anıl Kutlu</title>
+<meta name="description" content="Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (GKT-YDKT).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/ortak.css">
@@ -12,8 +12,8 @@
 <body>
 <header class="band"><div class="wrap">
   <p class="brand"><a href="https://www.anlkutlu.com">Anıl Kutlu</a> · <a href="/">Mühendislik Araçları</a></p>
-  <h1>Kolon taban plakası hesabı</h1>
-  <p>Eksenel basınç altındaki I/H kolon taban plakasında beton ezilme dayanımı ve gerekli plaka kalınlığı. AISC Design Guide 1 / AISC 360-16 J8 / ÇYY 2016 (GKT-YDKT).</p>
+  <h1>Kolon taban plakası ve ankraj hesabı</h1>
+  <p>Eksenel kuvvet, moment ve kesme altında taban plakası, beton ezilmesi, ankraj bulonları ve beton kontrolleri; ankraj donatısının katkısıyla. AISC Design Guide 1 (3. baskı), ACI 318-19 Bölüm 17, ÇYY 2016 (GKT-YDKT).</p>
   <nav id="toolnav" aria-label="Hesap araçları"></nav>
 </div></header>
 
@@ -21,9 +21,19 @@
 <form id="f" autocomplete="off">
   <fieldset><legend>Tasarım yöntemi</legend>
     <div class="seg" role="radiogroup" aria-label="Tasarım yöntemi">
-      <label><input type="radio" name="method" value="ASD" checked><span>GKT (ASD)</span></label>
-      <label><input type="radio" name="method" value="LRFD"><span>YDKT (LRFD)</span></label>
+      <label><input type="radio" name="method" value="LRFD" checked><span>YDKT (LRFD)</span></label>
+      <label><input type="radio" name="method" value="ASD"><span>GKT (ASD)</span></label>
     </div>
+  </fieldset>
+
+  <fieldset><legend>Yükler</legend>
+    <div class="row">
+      <label><b>Eksenel P (kN)</b><input id="P" type="number" step="10" value="800"></label>
+      <label><b>Moment M (kNm)</b><input id="M" type="number" min="0" step="5" value="250"></label>
+      <label><b>Kesme V (kN)</b><input id="V" type="number" min="0" step="5" value="50"></label>
+      <label><b>Kesme aktarımı</b><select id="vmode"><option value="anc">Ankrajlar</option><option value="fric">Sürtünme (μ = 0,55)</option></select></label>
+    </div>
+    <p class="hint" id="loadHint"></p>
   </fieldset>
 
   <fieldset><legend>Kolon</legend>
@@ -33,35 +43,58 @@
       <label><b>Kesit yüksekliği d (mm)</b><input id="dd" type="number" min="50" step="1" value="300"></label>
       <label><b>Başlık genişliği b<sub>f</sub> (mm)</b><input id="bf" type="number" min="40" step="1" value="300"></label>
     </div>
+    <p class="hint">Moment kolonun güçlü ekseni etrafında, plakanın N doğrultusunda etkir.</p>
   </fieldset>
 
   <fieldset><legend>Taban plakası</legend>
     <div class="row">
-      <label><b>N, d yönünde boy (mm)</b><input id="N" type="number" min="1" step="5" value="450"></label>
+      <label><b>N, d yönünde boy (mm)</b><input id="N" type="number" min="1" step="5" value="500"></label>
       <label><b>B, b<sub>f</sub> yönünde en (mm)</b><input id="B" type="number" min="1" step="5" value="450"></label>
-      <label><b>Plaka kalınlığı t<sub>p</sub> (mm)</b><input id="tp" type="number" min="1" step="1" value="36"></label>
-      <label><b>Plaka çeliği</b><select id="fy"><option value="235">S235 (F<sub>y</sub> 235)</option><option value="275">S275 (F<sub>y</sub> 275)</option><option value="355">S355 (F<sub>y</sub> 355)</option></select></label>
+      <label><b>Kalınlık t<sub>p</sub> (mm)</b><input id="tp" type="number" min="1" step="1" value="45"></label>
+      <label><b>Plaka çeliği</b><select id="fy"><option value="235">S235 (F<sub>y</sub> 235)</option><option value="275">S275 (F<sub>y</sub> 275)</option><option value="355" selected>S355 (F<sub>y</sub> 355)</option></select></label>
     </div>
   </fieldset>
 
-  <fieldset><legend>Beton mesnet</legend>
+  <fieldset><legend>Ankraj bulonları</legend>
     <div class="row">
-      <label><b>Beton sınıfı</b><select id="fc"><option value="20">C20/25</option><option value="25" selected>C25/30</option><option value="30">C30/37</option><option value="35">C35/45</option><option value="40">C40/50</option></select></label>
-      <label><b>Mesnet alanı A₂ (mm × mm)</b><span style="display:flex;gap:6px"><input id="L2" type="number" min="1" step="10" value="700" aria-label="Mesnet boyu"><input id="B2" type="number" min="1" step="10" value="700" aria-label="Mesnet eni"></span></label>
+      <label><b>Çap</b><select id="da"></select></label>
+      <label><b>Malzeme</b><select id="ag"><option value="240,400">4.6</option><option value="300,500">5.6</option><option value="640,800" selected>8.8</option><option value="355,490">S355 çubuk</option></select></label>
+      <label><b>Bir sıradaki adet</b><input id="nr" type="number" min="1" max="6" step="1" value="2"></label>
+      <label><b>Sıra içi aralık s (mm)</b><input id="s" type="number" min="0" step="5" value="300"></label>
+      <label><b>Plaka kenarına mesafe e<sub>a</sub> (mm)</b><input id="ea" type="number" min="10" step="5" value="50"></label>
+      <label><b>Gömme boyu h<sub>ef</sub> (mm)</b><input id="hef" type="number" min="50" step="10" value="400"></label>
+      <label><b>Kesmeyi taşıyan</b><select id="vn"><option value="all">Tüm ankrajlar</option><option value="row">Yalnız bir sıra</option></select></label>
+      <label><b>Harç tabakası</b><select id="grout"><option value="1">Var (V<sub>sa</sub> × 0,8)</option><option value="0">Yok</option></select></label>
     </div>
-    <p class="hint">A₂: plakayla geometrik benzer, en büyük beton mesnet alanı (kolon altı veya temel üst yüzü).</p>
+    <p class="hint">İki sıra ankraj, kolon başlıklarına paralel; başlı (somunlu) dökme ankraj kabul edilir.</p>
   </fieldset>
 
-  <fieldset><legend>Eksenel yük</legend>
+  <fieldset><legend>Beton kaide / temel</legend>
     <div class="row">
-      <label><b>Basınç P (kN)</b><input id="P" type="number" min="0" step="10" value="1500"></label>
+      <label><b>Beton sınıfı</b><select id="fc"><option value="20">C20/25</option><option value="25">C25/30</option><option value="30" selected>C30/37</option><option value="35">C35/45</option><option value="40">C40/50</option></select></label>
+      <label><b>Durum</b><select id="cr"><option value="1">Çatlamış</option><option value="0">Çatlamamış</option></select></label>
+      <label><b>Kaide boyu L (mm)</b><input id="L2" type="number" min="1" step="10" value="800"></label>
+      <label><b>Kaide eni W (mm)</b><input id="B2" type="number" min="1" step="10" value="800"></label>
+      <label><b>Kaide yüksekliği h<sub>a</sub> (mm)</b><input id="ha" type="number" min="1" step="10" value="700"></label>
     </div>
-    <p class="hint" id="loadHint"></p>
+  </fieldset>
+
+  <fieldset><legend>Ankraj donatısı katkısı</legend>
+    <div class="row">
+      <label><b>Çekme (askı) donatısı</b><select id="rt"><option value="1" selected>Var</option><option value="0">Yok</option></select></label>
+      <label><b>Etkin çubuk sayısı</b><input id="rtn" type="number" min="1" step="1" value="4"></label>
+      <label><b>Çubuk çapı Ø (mm)</b><select id="rtd"></select></label>
+      <label><b>Kesme (firkete) donatısı</b><select id="rv"><option value="1" selected>Var</option><option value="0">Yok</option></select></label>
+      <label><b>Etkin bacak sayısı</b><input id="rvn" type="number" min="1" step="1" value="4"></label>
+      <label><b>Çubuk çapı Ø (mm)</b><select id="rvd"></select></label>
+      <label><b>Donatı çeliği</b><select id="fyr"><option value="420" selected>B420C</option><option value="500">B500C</option></select></label>
+    </div>
+    <p class="hint">Donatı, ACI 318-19 17.5.2.1’e göre beton koni (çekme) ve kenar kopması (kesme) dayanımının yerine geçer. Çubuklar ankrajdan 0,5·h<sub>ef</sub> (çekme) / 0,5·c<sub>a1</sub> (kesme) mesafede olmalı ve kırılma yüzeyinin iki tarafında da kenetlenmelidir.</p>
   </fieldset>
 </form>
 
 <section class="right" aria-live="polite">
-  <div class="fig"><svg id="sv" role="img" aria-label="Taban plakası plan görünüşü"></svg></div>
+  <div class="fig"><svg id="sv" role="img" aria-label="Taban plakası ve ankraj yerleşimi plan görünüşü"></svg></div>
   <div class="verdict">
     <div><div class="lab">En büyük kullanım oranı</div><div class="big" id="big">–</div></div>
     <span class="pill" id="pill">–</span>
@@ -82,7 +115,7 @@
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p class="note">Yalnızca eksenel basınç dikkate alınır; moment, çekme (ankraj bulonu) ve kesme (kayma takozu/sürtünme) kontrolleri ayrıca yapılmalıdır. Grout kalınlığı ve ankraj yerleşimi kontrol edilmemiştir. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
+  <p class="note">Ankraj ve beton kontrolleri ACI 318-19 Bölüm 17 dayanım yöntemiyle yapılır; GKT seçildiğinde ankraj kontrollerinde yükler 1,6 ile çarpılır. Kesme, sürtünme seçilmediyse ankrajlarla aktarılır; kesme takozu bu araçta yoktur. Deprem bölgelerinde ACI 17.10 ek koşulları ayrıca sağlanmalıdır. Sonuçlar projeyi hazırlayan mühendisin kontrolü ve sorumluluğundadır.</p>
   <p><a href="https://www.anlkutlu.com">www.anlkutlu.com</a> · Anıl Kutlu Mühendislik</p>
 </div></footer>
 
@@ -90,10 +123,16 @@
 <script>
 {
 const {$,f1,f2,v,radio}=AK;
+document.querySelector('.fig').style.minHeight=innerWidth<620?'640px':'400px';
 const PROF={
  HEA:{100:[96,100,8,5],120:[114,120,8,5],140:[133,140,8.5,5.5],160:[152,160,9,6],180:[171,180,9.5,6],200:[190,200,10,6.5],220:[210,220,11,7],240:[230,240,12,7.5],260:[250,260,12.5,7.5],280:[270,280,13,8],300:[290,300,14,8.5],320:[310,300,15.5,9],340:[330,300,16.5,9.5],360:[350,300,17.5,10],400:[390,300,19,11],450:[440,300,21,11.5],500:[490,300,23,12],550:[540,300,24,12.5],600:[590,300,25,13]},
  HEB:{100:[100,100,10,6],120:[120,120,11,6.5],140:[140,140,12,7],160:[160,160,13,8],180:[180,180,14,8.5],200:[200,200,15,9],220:[220,220,16,9.5],240:[240,240,17,10],260:[260,260,17.5,10],280:[280,280,18,10.5],300:[300,300,19,11],320:[320,300,20.5,11.5],340:[340,300,21.5,12],360:[360,300,22.5,12.5],400:[400,300,24,13.5],450:[450,300,26,14],500:[500,300,28,14.5],550:[550,300,29,15],600:[600,300,30,15.5]},
  IPE:{160:[160,82,7.4,5],180:[180,91,8,5.3],200:[200,100,8.5,5.6],220:[220,110,9.2,5.9],240:[240,120,9.8,6.2],270:[270,135,10.2,6.6],300:[300,150,10.7,7.1],330:[330,160,11.5,7.5],360:[360,170,12.7,8],400:[400,180,13.5,8.6],450:[450,190,14.6,9.4],500:[500,200,16,10.2],550:[550,210,17.2,11.1],600:[600,220,19,12]}};
+const ANC={16:157,20:245,22:303,24:353,27:459,30:561,36:817,42:1120};
+$('da').innerHTML=Object.keys(ANC).map(k=>`<option value="${k}"${k==='24'?' selected':''}>M${k}</option>`).join('');
+const BARS=[10,12,14,16,20,25];
+$('rtd').innerHTML=BARS.map(k=>`<option value="${k}"${k===16?' selected':''}>Ø${k}</option>`).join('');
+$('rvd').innerHTML=BARS.map(k=>`<option value="${k}"${k===12?' selected':''}>Ø${k}</option>`).join('');
 let fillFam=null;
 function syncProfile(){
  const fam=$('fam').value,custom=fam==='X';
@@ -105,51 +144,162 @@ function syncProfile(){
  if(!custom){const p=PROF[fam][$('sz').value];if(p){$('dd').value=p[0];$('bf').value=p[1]}}
 }
 syncProfile();
+const pair=id=>$(id).value.split(',').map(Number);
+const ab=d=>Math.PI*d*d/4;
 
-AK.init({key:'taban',
+AK.init({key:'taban2',
  prep:()=>{syncProfile();
-  $('loadHint').textContent=radio('method')==='LRFD'?'YDKT: arttırılmış (faktörlü) eksenel yük P_u.':'GKT: servis yükü kombinasyonundan eksenel yük P_a.'},
- read:()=>{const fam=$('fam').value,p=fam!=='X'?PROF[fam][$('sz').value]:null;
+  const L=radio('method')==='LRFD';
+  $('loadHint').textContent=(L?'YDKT: arttırılmış (faktörlü) yükler.':'GKT: servis yükü kombinasyonu; ankraj kontrollerinde ×1,6.')+' P: basınç (+), çekme (−).';
+  ['rtn','rtd'].forEach(i=>$(i).disabled=$('rt').value!=='1');['rvn','rvd'].forEach(i=>$(i).disabled=$('rv').value!=='1')},
+ read:()=>{const fam=$('fam').value,p=fam!=='X'?PROF[fam][$('sz').value]:null,[fya,fua]=pair('ag');
   return{method:radio('method'),fam,sz:$('sz').value,d:v('dd'),bf:v('bf'),tf:p?p[2]:0.06*v('bf'),tw:p?p[3]:0.035*v('dd'),
-   N:v('N'),B:v('B'),tp:v('tp'),Fy:v('fy'),fc:v('fc'),L2:v('L2'),B2:v('B2'),P:v('P')}},
+   N:v('N'),B:v('B'),tp:v('tp'),Fy:v('fy'),P:v('P'),M:Math.abs(v('M')),V:Math.abs(v('V')),vmode:$('vmode').value,
+   da:v('da'),fya,fua,nr:Math.max(1,Math.round(v('nr'))),s:v('s'),ea:v('ea'),hef:v('hef'),vn:$('vn').value,grout:$('grout').value==='1',
+   fc:v('fc'),cracked:$('cr').value==='1',L2:v('L2'),B2:v('B2'),ha:v('ha'),
+   rt:$('rt').value==='1',rtn:v('rtn'),rtd:v('rtd'),rv:$('rv').value==='1',rvn:v('rvn'),rvd:v('rvd'),fyr:v('fyr')}},
  calc:I=>{
-  const L=I.method==='LRFD',A1=I.B*I.N,A2=Math.max(A1,I.L2*I.B2),r=Math.min(2,Math.sqrt(A2/A1));
-  const Pp=Math.min(0.85*I.fc*A1*r,1.7*I.fc*A1)/1000,Ppd=L?0.65*Pp:Pp/2.31;
-  const m=(I.N-0.95*I.d)/2,n=(I.B-0.8*I.bf)/2,np=Math.sqrt(I.d*I.bf)/4;
-  const X=Math.min(1,(4*I.d*I.bf/((I.d+I.bf)**2))*I.P/Ppd);
-  const lam=Math.min(1,2*Math.sqrt(X)/(1+Math.sqrt(Math.max(0,1-X))));
-  const l=Math.max(m,n,lam*np,0);
-  const treq=L?l*Math.sqrt(2*I.P*1000/(0.9*I.Fy*I.B*I.N)):l*Math.sqrt(2*I.P*1000*1.67/(I.Fy*I.B*I.N));
-  const fp=I.P*1000/A1;
-  const R=[
-   ['Beton ezilmesi',`P<sub>p</sub> = 0,85·f′<sub>c</sub>·A₁·√(A₂/A₁) ≤ 1,7·f′<sub>c</sub>·A₁; ${L?'φ<sub>c</sub> = 0,65':'Ω<sub>c</sub> = 2,31'}, √(A₂/A₁) = ${f2(r)}`,I.P,Ppd,'kN'],
-   ['Plaka kalınlığı',`t<sub>min</sub> = ℓ·√(${L?'2·P<sub>u</sub>/(0,9·F<sub>y</sub>·B·N)':'2·P<sub>a</sub>·Ω/(F<sub>y</sub>·B·N)'}); ℓ = max(m, n, λn′) = ${f1(l)} mm`,treq,I.tp,'mm']];
-  const W=[];if(I.L2*I.B2<A1)W.push('Mesnet alanı plaka alanından küçük girildi; A₂ = A₁ alındı.');
-  if(m<0||n<0)W.push('Plaka kolon kesitinden küçük: N ≥ d ve B ≥ b<sub>f</sub> olmalı.');
-  const G=[['N (plaka boyu)',I.N,I.d,'d','≥'],['B (plaka eni)',I.B,I.bf,'b<sub>f</sub>','≥'],['Mesnet boyu',I.L2,I.N,'N','≥'],['Mesnet eni',I.B2,I.B,'B','≥']];
-  const basis=`AISC Design Guide 1 (2. baskı) ve AISC 360-16 J8, ${L?'YDKT':'GKT'}. A₁ = B·N = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², f′<sub>c</sub> = ${I.fc} MPa (silindir dayanımı f<sub>ck</sub>). m = (N − 0,95d)/2 = ${f1(m)} mm, n = (B − 0,8b<sub>f</sub>)/2 = ${f1(n)} mm, n′ = √(d·b<sub>f</sub>)/4 = ${f1(np)} mm, X = ${f2(X)}, λ = ${f2(lam)}. Ortalama taban basıncı f<sub>p</sub> = ${f2(fp)} MPa.`;
-  return{R,G,W,basis,gov:`gerekli t = ${f1(treq)} mm, mevcut t = ${I.tp} mm`,m,n,l};
+  const L=I.method==='LRFD',W=[],R=[],G=[];
+  const P=I.P*1e3,M=I.M*1e6,V=I.V*1e3;
+  const A1=I.B*I.N,A2=Math.max(A1,I.L2*I.B2),r=Math.min(2,Math.sqrt(A2/A1));
+  const fpn=Math.min(0.85*I.fc*r,1.7*I.fc),fpmax=L?0.65*fpn:fpn/2.31,qmax=fpmax*I.B;
+  const f=I.N/2-I.ea,m=(I.N-0.95*I.d)/2,n=(I.B-0.8*I.bf)/2,np=Math.sqrt(I.d*I.bf)/4;
+  let mode,Y=0,fp=0,T=0,Tall=false,bear=null,e=P>0?M/P:Infinity,ecrit=0;
+  if(P>0){
+   ecrit=I.N/2-P/(2*qmax);
+   if(e<=ecrit){mode=M===0?'Eksenel basınç':'Küçük dışmerkezlik';Y=I.N-2*e;fp=P/(I.B*Y);bear=['Beton ezilmesi',`f<sub>p</sub> = P/(B·Y) ≤ f<sub>p,max</sub> = ${L?'φ<sub>c</sub>':'1/Ω<sub>c</sub>'}·0,85·f′<sub>c</sub>·√(A₂/A₁); Y = N − 2e = ${f1(Y)} mm`,fp,fpmax,'MPa']}
+   else{mode='Büyük dışmerkezlik';const k=f+I.N/2,disc=k*k-2*P*(e+f)/qmax;
+    if(disc<0){Y=k;W.push('Plaka boyutu yetersiz: (f + N/2)² < 2P(e + f)/q<sub>max</sub>. N’yi büyütün.')}else Y=k-Math.sqrt(disc);
+    T=Math.max(0,qmax*Y-P);fp=fpmax;
+    bear=['Beton ezilmesi',`2P(e + f)/(q<sub>max</sub>·(f + N/2)) ≤ f + N/2 ; q<sub>max</sub> = f<sub>p,max</sub>·B = ${f1(qmax)} N/mm, Y = ${f1(Y)} mm`,2*P*(e+f)/(qmax*k),k,'mm']}
+  }else{
+   mode=P<0?'Çekme (kalkma)':'Saf moment';
+   const Tr=-P/2+M/(2*Math.max(f,1)),To=-P/2-M/(2*Math.max(f,1));
+   if(P===0&&M>0){W.push('Eksenel basınç yok: moment yalnız ankraj kuvvet çiftiyle karşılanır (beton basıncı ihmal, güvenli tarafta).')}
+   T=Math.max(0,Tr);Tall=To>0;
+  }
+  const lam=(()=>{if(I.M>0||P<=0)return 0;const Pp=L?0.65*0.85*I.fc*A1*r:0.85*I.fc*A1*r/2.31,X=Math.min(1,(4*I.d*I.bf/((I.d+I.bf)**2))*P/Pp);return Math.min(1,2*Math.sqrt(X)/(1+Math.sqrt(Math.max(0,1-X))))})();
+  const ln=Math.max(n,lam*np,0),lm=Math.max(m,0);
+  const Mcm=fp>0?(Y>=lm?fp*lm*lm/2:fp*Y*(lm-Y/2)):0,Mcn=fp>0?fp*ln*ln/2:0,Mc=Math.max(Mcm,Mcn),l=Mcm>=Mcn?lm:ln;
+  const x=Math.max(0,f-I.d/2+I.tf/2),Mt=T>0?T*x/I.B:0;
+  const Mpl=Math.max(Mc,Mt),tpreq=Math.sqrt(4*Mpl/(L?0.9*I.Fy:I.Fy/1.67));
+  if(bear)R.push(bear);
+  R.push(['Plaka kalınlığı',`t<sub>req</sub> = √(4·M<sub>pl</sub>/(${L?'φ<sub>b</sub>':'1/Ω<sub>b</sub>'}·F<sub>y</sub>)); basınç tarafı ${Mcm>=Mcn?'m':'n'} = ${f1(l)} mm${Mcm>=Mcn&&Y<lm?' (Y < m)':''}, M<sub>pl</sub> = ${f1(Mc/1000)} kNm/m${T>0?`; çekme tarafı x = ${f1(x)} mm, M<sub>pl</sub> = ${f1(Mt/1000)} kNm/m`:''}`,tpreq,I.tp,'mm']);
+
+  const a=L?1:1.6,nr=I.nr,da=I.da,Ase=ANC[da],futa=Math.min(I.fua,1.9*I.fya,860),fc=I.fc,sq=Math.sqrt(fc),h0=I.hef;
+  const cx=I.L2/2-f,cxi=I.L2/2+f,cy=I.B2/2-(nr-1)*I.s/2;
+  if(cx<=0||cy<=0)W.push('Ankrajlar kaide dışında kalıyor: kaide boyutlarını kontrol edin.');
+  const Nu_row=a*T,Nu=Tall?a*(-P):Nu_row,Nu1=Tall?Nu/(2*nr):Nu_row/nr;
+  const Fh=1.5*da+5,Abrg=0.866*Fh*Fh-ab(da);
+  function breakout(all){
+   const edges=all?[cx,cx,cy,cy]:[cx,cxi,cy,cy];let h=h0;
+   const less=edges.filter(c=>c<1.5*h0);
+   if(less.length>=3)h=Math.max(Math.max(...less)/1.5,Math.max(nr>1?I.s:0,all?2*f:0)/3);
+   const lx=all?2*Math.min(cx,1.5*h)+Math.min(2*f,3*h):Math.min(cx,1.5*h)+Math.min(cxi,1.5*h);
+   const ly=2*Math.min(cy,1.5*h)+(nr-1)*Math.min(I.s,3*h);
+   const ANc=Math.max(0,lx*ly),ANco=9*h*h,cmin=Math.min(...edges);
+   const ped=cmin>=1.5*h?1:0.7+0.3*cmin/(1.5*h),pc=I.cracked?1:1.25,Nb=10*sq*h**1.5;
+   return{h,ANc,ANco,ped,pc,Nb,N:ANc/ANco*ped*pc*Nb};
+  }
+  const tN=[],tV=[];
+  if(Nu>0){
+   const phNsa=0.75*Ase*futa;
+   R.push(['Ankraj çeliği, çekme',`φN<sub>sa</sub> = 0,75·A<sub>se</sub>·f<sub>uta</sub>; A<sub>se</sub> = ${f1(Ase)} mm², f<sub>uta</sub> = ${f1(futa)} MPa`,Nu1/1e3,phNsa/1e3,'kN/ankraj']);tN.push(Nu1/phNsa);
+   const bo=breakout(Tall),phNcb=0.70*bo.N;
+   if(I.rt){const As=I.rtn*ab(I.rtd),phNrb=0.75*As*I.fyr;
+    R.push(['Ankraj donatısı, çekme',`φN<sub>n</sub> = 0,75·A<sub>s</sub>·f<sub>y</sub> (ACI 17.5.2.1); ${I.rtn} Ø${I.rtd}, A<sub>s</sub> = ${f1(As)} mm² · (donatısız beton koni: φN<sub>cbg</sub> = ${f1(phNcb/1e3)} kN)`,Nu/1e3,phNrb/1e3,'kN']);tN.push(Nu/phNrb)}
+   else{R.push(['Beton koni kopması, çekme',`φN<sub>cbg</sub> = 0,70·(A<sub>Nc</sub>/A<sub>Nco</sub>)·ψ<sub>ed,N</sub>·ψ<sub>c,N</sub>·N<sub>b</sub>; h<sub>ef</sub> = ${f1(bo.h)} mm, A<sub>Nc</sub>/A<sub>Nco</sub> = ${f2(bo.ANc/bo.ANco)}, ψ<sub>ed</sub> = ${f2(bo.ped)}, ψ<sub>c</sub> = ${f2(bo.pc)}, N<sub>b</sub> = 10·√f′<sub>c</sub>·h<sub>ef</sub><sup>1,5</sup> = ${f1(bo.Nb/1e3)} kN`,Nu/1e3,phNcb/1e3,'kN']);tN.push(Nu/phNcb)}
+   const pcp=I.cracked?1:1.4,phNp=0.70*pcp*8*Abrg*fc;
+   R.push(['Sıyrılma (pullout)',`φN<sub>pn</sub> = 0,70·ψ<sub>c,P</sub>·8·A<sub>brg</sub>·f′<sub>c</sub>; A<sub>brg</sub> = ${f1(Abrg)} mm² (ağır altıgen somun)`,Nu1/1e3,phNp/1e3,'kN/ankraj']);tN.push(Nu1/phNp);
+   const ca1=Math.min(cx,cy);
+   if(ca1<0.4*h0){const ca2=Math.max(cx,cy),k2=ca2<3*ca1?(1+ca2/ca1)/4:1,phNsb=0.70*13*ca1*Math.sqrt(Abrg)*sq*k2;
+    R.push(['Yanal yüz patlaması',`φN<sub>sb</sub> = 0,70·13·c<sub>a1</sub>·√A<sub>brg</sub>·√f′<sub>c</sub>; c<sub>a1</sub> = ${f1(ca1)} mm < 0,4·h<sub>ef</sub>`,Nu1/1e3,phNsb/1e3,'kN/ankraj']);tN.push(Nu1/phNsb)}
+  }
+  let Vu=a*V;
+  if(Vu>0&&I.vmode==='fric'){
+   const C=P>0?P+T:0,Vf=L?0.75*0.55*C:0.55*C/2;
+   R.push(['Sürtünme ile kesme aktarımı',`${L?'φ = 0,75':'Ω = 2,00'}·0,55·C; C = ${f1(C/1e3)} kN (basınç bileşkesi)`,V/1e3,Vf/1e3,'kN']);
+   if(C<=0)W.push('Basınç yok: kesme sürtünmeyle aktarılamaz.');
+   Vu=0;
+  }
+  if(Vu>0){
+   const nV=I.vn==='all'?2*nr:nr,Vu1=Vu/nV,phVsa=0.65*0.6*Ase*futa*(I.grout?0.8:1);
+   R.push(['Ankraj çeliği, kesme',`φV<sub>sa</sub> = 0,65·0,6·A<sub>se</sub>·f<sub>uta</sub>${I.grout?'·0,8 (harç)':''}; ${nV} ankraj`,Vu1/1e3,phVsa/1e3,'kN/ankraj']);tV.push(Vu1/phVsa);
+   let c1=cx;const ha=I.ha;
+   if(cy<1.5*c1&&ha<1.5*c1)c1=Math.max(cy/1.5,ha/1.5,nr>1?I.s/3:0);
+   const le=Math.min(h0,8*da),Vb=Math.min(0.6*(le/da)**0.2*Math.sqrt(da)*sq*c1**1.5,3.7*sq*c1**1.5);
+   const AVc=(2*Math.min(cy,1.5*c1)+(nr-1)*Math.min(I.s,3*c1))*Math.min(ha,1.5*c1),AVco=4.5*c1*c1;
+   const pedV=cy>=1.5*c1?1:0.7+0.3*cy/(1.5*c1),pcV=I.cracked?1:1.4,phV=Math.max(1,Math.sqrt(1.5*c1/ha));
+   const phVcb=0.70*AVc/AVco*pedV*pcV*phV*Vb;
+   if(I.rv){const As=I.rvn*ab(I.rvd),phVrb=0.75*As*I.fyr;
+    R.push(['Ankraj donatısı, kesme',`φV<sub>n</sub> = 0,75·A<sub>s</sub>·f<sub>y</sub>; ${I.rvn} bacak Ø${I.rvd} · (donatısız kenar kopması: φV<sub>cbg</sub> = ${f1(phVcb/1e3)} kN)`,Vu/1e3,phVrb/1e3,'kN']);tV.push(Vu/phVrb)}
+   else{R.push(['Beton kenar kopması, kesme',`φV<sub>cbg</sub> = 0,70·(A<sub>Vc</sub>/A<sub>Vco</sub>)·ψ<sub>ed,V</sub>·ψ<sub>c,V</sub>·ψ<sub>h,V</sub>·V<sub>b</sub>; c<sub>a1</sub> = ${f1(c1)} mm (ön sıra), A<sub>Vc</sub>/A<sub>Vco</sub> = ${f2(AVc/AVco)}, ψ<sub>ed</sub> = ${f2(pedV)}, ψ<sub>h</sub> = ${f2(phV)}, V<sub>b</sub> = ${f1(Vb/1e3)} kN`,Vu/1e3,phVcb/1e3,'kN']);tV.push(Vu/phVcb)}
+   const bo=breakout(true),kcp=h0>=65?2:1,phVcp=0.70*kcp*bo.N;
+   R.push(['Beton kaldıraç kopması (pryout)',`φV<sub>cpg</sub> = 0,70·k<sub>cp</sub>·N<sub>cpg</sub>; k<sub>cp</sub> = ${kcp}, N<sub>cpg</sub> = ${f1(bo.N/1e3)} kN (tüm grup)`,Vu/1e3,phVcp/1e3,'kN']);tV.push(Vu/phVcp);
+  }
+  if(tN.length&&tV.length){const n=Math.max(...tN),s=Math.max(...tV);
+   const val=(n<=0.2||s<=0.2)?Math.max(n,s):(n+s)/1.2;
+   R.push(['Çekme + kesme etkileşimi',`N<sub>ua</sub>/φN<sub>n</sub> + V<sub>ua</sub>/φV<sub>n</sub> ≤ 1,2 (ACI 17.8); ${f2(n)} + ${f2(s)}`,val,1,''])}
+
+  G.push(['Plaka boyu N',I.N,I.d+2*I.ea+2*da,'d + 2e<sub>a</sub> + 2d<sub>a</sub>','≥'],['Kaide boyu L',I.L2,I.N,'N','≥'],['Kaide eni W',I.B2,I.B,'B','≥']);
+  if(nr>1)G.push(['Ankraj aralığı s',I.s,4*da,'4·d<sub>a</sub>','≥']);
+  G.push(['Ankraj kenar mesafesi',Math.min(cx,cy),6*da,'6·d<sub>a</sub>, ACI 17.9','≥'],['Kaide yüksekliği h<sub>a</sub>',I.ha,h0+50,'h<sub>ef</sub> + 50','≥'],['Ankraj–plaka kenarı e<sub>a</sub>',I.ea,1.5*da,'1,5·d<sub>a</sub>','≥']);
+  if(nr>1&&(nr-1)*I.s>I.B-2*I.ea)W.push('Ankraj sırası plaka genişliğine sığmıyor: (n − 1)·s ≤ B − 2e<sub>a</sub> olmalı.');
+
+  const basis=`${mode}. e = M/P = ${isFinite(e)?f1(e)+' mm':'∞'}${P>0?`, e<sub>crit</sub> = N/2 − P/(2q<sub>max</sub>) = ${f1(ecrit)} mm`:''}; f = N/2 − e<sub>a</sub> = ${f1(f)} mm. A₁ = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², √(A₂/A₁) = ${f2(r)}, f<sub>p,max</sub> = ${f2(fpmax)} MPa. m = ${f1(m)} mm, n = ${f1(n)} mm${lam?`, λn′ = ${f1(lam*np)} mm`:''}. Bir sıradaki ankraj çekmesi T = ${f1(T/1e3)} kN${L?'':' (servis)'}${Tall?'; iki sıra da çekmede':''}. Ankraj kontrolleri ACI 318-19 Bölüm 17, ${L?'arttırılmış yüklerle':'servis yükleri × 1,6 ile'}; dökme başlı ankraj, Koşul B (φ = 0,70 beton, 0,75/0,65 çelik). Beton f′<sub>c</sub> = ${fc} MPa, ${I.cracked?'çatlamış':'çatlamamış'} kabul.`;
+  return{R,G,W,basis,gov:`${mode.toLocaleLowerCase('tr-TR')}${Nu1>0?`, ankraj başına çekme ${f1(Nu1/1e3)} kN`:', ankrajlarda çekme yok'}, gerekli t = ${f1(tpreq)} mm`,m,n,f,Y,T,Tall};
  },
- summary:I=>[`AISC DG1 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
-  `Kolon ${I.fam==='X'?'özel':I.fam+' '+I.sz} (d = ${I.d}, bf = ${I.bf} mm); plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa`,
-  `Beton f'c = ${I.fc} MPa, mesnet ${I.L2}×${I.B2} mm; P = ${I.P} kN`],
+ summary:I=>[`AISC DG1 / ACI 318-19 Bl.17 / ÇYY 2016 ${I.method==='LRFD'?'YDKT':'GKT'}`,
+  `Kolon ${I.fam==='X'?'özel':I.fam+' '+I.sz}; plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa; P = ${I.P} kN, M = ${I.M} kNm, V = ${I.V} kN`,
+  `Ankraj 2×${I.nr} M${I.da} (fu ${I.fua} MPa), hef = ${I.hef} mm, ea = ${I.ea} mm, s = ${I.s} mm; kaide ${I.L2}×${I.B2}×${I.ha} mm, f'c = ${I.fc} MPa`,
+  `Donatı: çekme ${I.rt?I.rtn+' Ø'+I.rtd:'yok'}, kesme ${I.rv?I.rvn+' bacak Ø'+I.rvd:'yok'}`],
  draw:(I,C)=>{
   const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const Lx=Math.max(I.L2,I.N),Ly=Math.max(I.B2,I.B),pad=W<520?40:56;
-  const sc=Math.max(0.01,Math.min((W-pad*2-40)/Lx,(H-60)/Ly)),cx=W/2,cy=H/2-8,X=x=>cx+x*sc,Y=y=>cy+y*sc;
-  let g=AK.defs();
-  g+=`<rect x="${X(-I.L2/2)}" y="${Y(-I.B2/2)}" width="${I.L2*sc}" height="${I.B2*sc}" fill="var(--conc)" stroke="var(--mut)" stroke-dasharray="6 4"/>`;
-  g+=`<rect x="${X(-I.N/2)+4}" y="${Y(-I.B/2)+5}" width="${I.N*sc}" height="${I.B*sc}" fill="var(--line)" opacity=".7"/>`;
-  g+=`<rect x="${X(-I.N/2)}" y="${Y(-I.B/2)}" width="${I.N*sc}" height="${I.B*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
-  const d=I.d,b=I.bf,tf=I.tf,tw=I.tw;
-  const hs=`M${X(-d/2)} ${Y(-b/2)}h${tf*sc}v${(b/2-tw/2)*sc}h${(d-2*tf)*sc}v${-(b/2-tw/2)*sc}h${tf*sc}v${b*sc}h${-tf*sc}v${-(b/2-tw/2)*sc}h${-(d-2*tf)*sc}v${(b/2-tw/2)*sc}h${-tf*sc}z`;
-  g+=`<path d="${hs}" fill="var(--bolt)"/>`;
-  const x95=0.95*d/2,y8=0.8*b/2;
-  g+=`<rect x="${X(-x95)}" y="${Y(-y8)}" width="${2*x95*sc}" height="${2*y8*sc}" fill="none" stroke="var(--acc)" stroke-dasharray="4 3"/>`;
-  if(C.m>0)g+=AK.dim(X(x95),Y(-I.B/2)-14,X(I.N/2),Y(-I.B/2)-14,`m ${f1(C.m)}`,X((x95+I.N/2)/2),Y(-I.B/2)-21);
-  if(C.n>0)g+=AK.dim(X(I.N/2)+14,Y(y8),X(I.N/2)+14,Y(I.B/2),`n ${f1(C.n)}`,X(I.N/2)+20,Y((y8+I.B/2)/2)+4,'start');
-  g+=AK.txt(X(-Lx/2),Y(Ly/2)+18,`Plaka ${I.N}×${I.B}×${I.tp} · ölçüler mm`);
-  g+=AK.txt(X(-I.L2/2)+6,Y(I.B2/2)-7,'beton mesnet A₂',{s:12});
+  const wide=W>=620,gap=wide?24:18,pw=wide?(W-gap)/2:W,ph=wide?H:(H-gap)/2;
+  let g=AK.defs()+`<marker id="ta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--steel)"/></marker>`;
+  {const ox=0,oy=0,Lx=Math.max(I.L2,I.N),Ly=Math.max(I.B2,I.B),pad=wide?30:26;
+   const sc=Math.max(0.01,Math.min((pw-pad*2)/Lx,(ph-82)/Ly)),cx=ox+pw/2,cy=oy+ph/2-4,X=x=>cx+x*sc,Y=y=>cy+y*sc;
+   g+=AK.txt(ox+10,oy+20,'Plan',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
+   g+=`<rect x="${X(-I.L2/2)}" y="${Y(-I.B2/2)}" width="${I.L2*sc}" height="${I.B2*sc}" fill="var(--conc)" stroke="var(--mut)" stroke-dasharray="6 4"/>`;
+   g+=`<rect x="${X(-I.N/2)+3}" y="${Y(-I.B/2)+4}" width="${I.N*sc}" height="${I.B*sc}" fill="var(--line)" opacity=".7"/>`;
+   g+=`<rect x="${X(-I.N/2)}" y="${Y(-I.B/2)}" width="${I.N*sc}" height="${I.B*sc}" fill="url(#pg)" stroke="var(--steel)" stroke-width="1.5"/>`;
+   if(C.Y>0)g+=`<rect x="${X(-I.N/2)}" y="${Y(-I.B/2)}" width="${Math.min(C.Y,I.N)*sc}" height="${I.B*sc}" fill="var(--acc)" opacity=".16"/>`;
+   const d=I.d,b=I.bf,tf=I.tf,tw=I.tw;
+   g+=`<path d="M${X(-d/2)} ${Y(-b/2)}h${tf*sc}v${(b/2-tw/2)*sc}h${(d-2*tf)*sc}v${-(b/2-tw/2)*sc}h${tf*sc}v${b*sc}h${-tf*sc}v${-(b/2-tw/2)*sc}h${-(d-2*tf)*sc}v${(b/2-tw/2)*sc}h${-tf*sc}z" fill="var(--bolt)"/>`;
+   const rr=Math.max(3.5,I.da/2*sc*1.2);
+   for(const side of [-1,1])for(let j=0;j<I.nr;j++){
+    const ax=X(side*C.f),ay=Y(-(I.nr-1)*I.s/2+j*I.s),ten=(side===1&&C.T>0)||C.Tall;
+    g+=`<circle cx="${ax}" cy="${ay}" r="${rr+3}" fill="var(--bg)" stroke="var(--line)"/><circle cx="${ax}" cy="${ay}" r="${rr}" fill="${ten?'var(--acc)':'var(--bolt)'}"/>`;
+   }
+   g+=AK.dim(X(C.f),Y(-I.B2/2)-10,X(I.L2/2),Y(-I.B2/2)-10,`c ${f1(I.L2/2-C.f)}`,X((C.f+I.L2/2)/2),Y(-I.B2/2)-16);
+   g+=AK.txt(X(-Lx/2),Y(Ly/2)+17,`${I.L2}×${I.B2} kaide · ${I.N}×${I.B}×${I.tp} plaka`,{s:12});
+   g+=AK.txt(X(-Lx/2),Y(Ly/2)+32,`P ${I.P} kN · M ${I.M} kNm · V ${I.V} kN`,{s:12,w:600,c:'var(--ink)'});
+  }
+  {const ox=wide?pw+gap:0,oy=wide?0:ph+gap,Lx=Math.max(I.L2,I.N),hd=Math.min(I.ha,1.6*I.hef+120),colH=Math.min(I.d*0.9,0.35*Lx),tpd=Math.max(I.tp,0);
+   const pad=26,sc=Math.max(0.01,Math.min((pw-pad*2-40)/Lx,(ph-76)/(hd+tpd+colH))),cx=ox+pw/2+10,top=oy+40+colH*sc+tpd*sc,X=x=>cx+x*sc,Z=z=>top+z*sc,tpp=Math.max(3,tpd*sc);
+   g+=AK.txt(ox+10,oy+20,'Kesit (N doğrultusu)',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
+   g+=`<rect x="${X(-I.L2/2)}" y="${Z(0)}" width="${I.L2*sc}" height="${hd*sc}" fill="var(--conc)" stroke="var(--mut)"/>`;
+   if(hd<I.ha)g+=`<line x1="${X(-I.L2/2)}" y1="${Z(hd)}" x2="${X(I.L2/2)}" y2="${Z(hd)}" stroke="var(--panel)" stroke-width="3" stroke-dasharray="10 6"/>`;
+   const ft=C.f,h=I.hef,tension=C.T>0||C.Tall;
+   if(tension){const xs=C.Tall?[-ft,ft]:[ft];for(const x0 of xs){const sp=1.5*h;
+    g+=`<path d="M${X(Math.max(-I.L2/2,x0-sp))} ${Z(0)}L${X(x0-I.da)} ${Z(h)}L${X(x0+I.da)} ${Z(h)}L${X(Math.min(I.L2/2,x0+sp))} ${Z(0)}" fill="var(--acc)" opacity=".08" stroke="var(--acc)" stroke-dasharray="5 4"/>`}}
+   if(I.rt&&tension){const xs=C.Tall?[-ft,ft]:[ft];for(const x0 of xs)for(const dx of [-0.35*h,0.35*h]){const xr=Math.max(-I.L2/2+30,Math.min(I.L2/2-30,x0+dx));
+    g+=`<path d="M${X(xr)} ${Z(30)}V${Z(Math.min(hd-20,h+0.6*h))}" stroke="var(--steel)" stroke-width="2.5" fill="none"/>`}}
+   if(I.rv&&I.V>0&&I.vmode==='anc'){const y0=Z(60),xa=X(ft),xe=X(I.L2/2-35);g+=`<path d="M${X(ft-0.7*h)} ${y0}H${xe}a${12} ${12} 0 0 1 0 24H${X(ft-0.7*h)}" stroke="var(--steel)" stroke-width="2.5" fill="none"/>`}
+   if(C.Y>0){const yl=Math.min(C.Y,I.N),n=Math.max(3,Math.round(yl*sc/14));
+    g+=`<rect x="${X(-I.N/2)}" y="${Z(0)}" width="${yl*sc}" height="${Math.max(10,0.12*hd*sc)}" fill="var(--acc)" opacity=".18"/>`;
+    for(let i=0;i<=n;i++){const xx=X(-I.N/2+yl*i/n);g+=`<line x1="${xx}" y1="${Z(0)+Math.max(10,0.12*hd*sc)}" x2="${xx}" y2="${Z(0)+2}" stroke="var(--acc)" stroke-width="1.2" marker-end="url(#la)"/>`}
+    g+=AK.txt(X(-I.N/2),Z(0)+Math.max(10,0.12*hd*sc)+14,`f<tspan font-size="9" dy="3">p</tspan><tspan dy="-3"> · Y = ${f1(C.Y)}</tspan>`,{s:12,c:'var(--acc)'});}
+   for(const side of [-1,1]){const x0=X(side*ft),ten=(side===1&&C.T>0)||C.Tall,col=ten?'var(--acc)':'var(--bolt)',w=Math.max(2,I.da*sc*0.55);
+    g+=`<rect x="${x0-w/2}" y="${Z(0)-tpp-10}" width="${w}" height="${(h)*sc+tpp+10}" fill="${col}"/><rect x="${x0-w*1.6}" y="${Z(h)-4}" width="${w*3.2}" height="7" fill="${col}"/><rect x="${x0-w*1.5}" y="${Z(0)-tpp-12}" width="${w*3}" height="6" fill="${col}"/>`;
+    if(ten)g+=`<line x1="${x0}" y1="${Z(0)-tpp-16}" x2="${x0}" y2="${Z(0)-tpp-16-Math.min(46,colH*sc*0.8)}" stroke="var(--acc)" stroke-width="3" marker-end="url(#la)"/>`;}
+   g+=`<rect x="${X(-I.N/2)}" y="${Z(0)-tpp}" width="${I.N*sc}" height="${tpp}" fill="var(--steel)"/>`;
+   g+=`<rect x="${X(-I.d/2)}" y="${Z(0)-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(I.d/2)-I.tf*sc-1}" y="${Z(0)-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(-I.d/2)}" y="${Z(0)-tpp-colH*sc}" width="${I.d*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".18"/>`;
+   const Tl=C.T>0?`T ${f1(C.T/1e3)} kN`:'';
+   if(Tl)g+=AK.txt(X(ft)+8,Z(0)-tpp-30,Tl,{s:12,w:600,c:'var(--acc)'});
+   g+=AK.dim(X(-I.L2/2)-12,Z(0),X(-I.L2/2)-12,Z(h),'',0,0)+AK.txt(X(-I.L2/2)-16,Z(h/2)+4,`h<tspan font-size="9" dy="3">ef</tspan><tspan dy="-3"> ${I.hef}</tspan>`,{s:12,a:'end'});
+   g+=AK.txt(ox+10,oy+ph-8,`${I.rt?'Askı donatısı ':''}${I.rv&&I.vmode==='anc'?'· firkete ':''}${tension?'· kesikli: beton konisi':''}`.replace(/^· /,''),{s:12});
+  }
   s.innerHTML=g;
  }});
 }
