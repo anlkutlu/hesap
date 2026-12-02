@@ -354,7 +354,7 @@ AK.init({key:'taban5',
   if(My>0&&nr<2)W.push('M<sub>y</sub> için her sırada en az 2 ankraj gerekir.');
   const mode=DX.mode+(DY?` / y: ${DY.mode}`:'');
   const basis=`x: ${DX.mode}, e<sub>x</sub> = ${isFinite(DX.e)?f1(DX.e)+' mm':'∞'}${P>0?`, e<sub>crit,x</sub> = ${f1(DX.ecrit)} mm`:''}${DY?`; y: ${DY.mode}, e<sub>y</sub> = ${isFinite(DY.e)?f1(DY.e)+' mm':'∞'}${P>0?`, e<sub>crit,y</sub> = ${f1(DY.ecrit)} mm`:''}`:''}. f<sub>x</sub> = N/2 − e<sub>a</sub> = ${f1(f)} mm, f<sub>y</sub> = (n − 1)·s/2 = ${f1(ym)} mm. A₁ = ${f1(A1/100)} cm², A₂ = ${f1(A2/100)} cm², √(A₂/A₁) = ${f2(r)}, f<sub>p,max</sub> = ${f2(fpmax)} MPa. m = ${f1(m)} mm, n = ${f1(n)} mm. Ankraj çekmeleri: T<sub>x</sub> = ${f1(Tx/1e3)} kN, T<sub>y</sub> = ${f1(Ty/1e3)} kN, en büyük ankraj ${f1(Fmax/1e3)} kN. ${P>0?'Basınç varken iki yönün tek eksenli çözümleri üst üste bindirilir; ':'Basınç yokken ankraj kuvvetleri elastik grup bağıntısıyla (P/n + M·x/Σx² + M·y/Σy²) bulunur; '}beton koni kopmasında yük dışmerkezliği ψ<sub>ec,N</sub> ile dikkate alınır. ACI 318-19 Bölüm 17, Koşul B. Harç: ${I.grout?`var, t<sub>g</sub> = ${I.tg} mm`:'yok'}. Beton f′<sub>c</sub> = ${fc} MPa, ${I.cracked?'çatlamış':'çatlamamış'}.`;
-  return{R,G,W,basis,gov:`${mode}${Fmax>0?`, en çok yüklü ankraj ${f1(Fmax/1e3)} kN`:', ankrajlarda çekme yok'}, gerekli t = ${f1(tpreq)} mm`,m,n,f,Y:Yx,Yy:DY?DY.Y:0,T:Tx,Tall,anc,ym};
+  return{R,G,W,basis,gov:`${mode}${Fmax>0?`, en çok yüklü ankraj ${f1(Fmax/1e3)} kN`:', ankrajlarda çekme yok'}, gerekli t = ${f1(tpreq)} mm`,m,n,f,Y:Yx,Yy:DY?DY.Y:0,T:Tx,Ty,Tall,anc,ym};
  },
  summary:I=>[`AISC DG1 / ACI 318-19 Bl.17 / ÇYY 2016 YDKT`,
   `Kolon ${I.fam==='X'?'özel I':I.sz}; plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa; P = ${I.P} kN, Mx = ${I.M} kNm, My = ${I.My} kNm, Vx = ${I.V} kN, Vy = ${I.Vy} kN`,
@@ -362,7 +362,8 @@ AK.init({key:'taban5',
   `Donatı: çekme ${I.rt?I.rtn+' Ø'+I.rtd:'yok'}, kesme ${I.rv?I.rvn+' bacak Ø'+I.rvd:'yok'}; harç ${I.grout?I.tg+' mm':'yok'}; kolon kaynağı ${I.wc} mm; berkitme ${I.st?`${I.st}×2 adet ${I.hs}×${I.ts}`:'yok'}; kesme aktarımı: ${I.vmode==='lug'?`kayma kaması ${I.bl}×${I.tl}, gömme ${I.hsl} mm`:I.vmode==='fric'?'sürtünme':'ankrajlar'}`],
  draw:(I,C)=>{
   const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  const wide=W>=620,gap=wide?24:18,pw=wide?(W-gap)/2:W,ph=wide?H:(H-gap)/2;
+  const fig=s.parentElement,want=W>=620?Math.max(560,Math.round(W*0.78)):Math.round(W*2.6);if(Math.abs(fig.offsetHeight-want)>4){fig.style.height=want+'px';return}
+  const wide=W>=620,gap=wide?24:18,pw=wide?(W-gap)/2:W,ph=wide?H:(H-2*gap)/3;
   const RB='light-dark(#9a4f1c,#e7a06a)',tension=C.T>0||C.Tall,shR=I.rv&&I.V>0&&I.vmode!=='fric',tenR=I.rt&&tension;
   const SY=I.st===1?[0]:I.st===2?(()=>{const y=I.shp==='pipe'?0.35*I.d:I.bf/2-(I.shp==='I'?I.ts/2:I.t/2);return[-y,y]})():[],XR=y=>I.shp==='pipe'?Math.sqrt(Math.max(0,I.d*I.d/4-y*y)):I.d/2;
   const xsT=C.Tall?[-C.f,C.f]:[C.f],cov=40,clipx=x=>Math.max(-I.L2/2+cov,Math.min(I.L2/2-cov,x));
@@ -393,34 +394,37 @@ AK.init({key:'taban5',
    g+=AK.txt(X(-Lx/2),Y(Ly/2)+17,`${I.L2}×${I.B2} kaide · ${I.N}×${I.B}×${I.tp} plaka`,{s:12});
    g+=AK.txt(X(-Lx/2),Y(Ly/2)+32,`P ${I.P} · M<tspan font-size="9" dy="3">x</tspan><tspan dy="-3"> ${I.M} · M</tspan><tspan font-size="9" dy="3">y</tspan><tspan dy="-3"> ${I.My} kNm · V ${I.V}/${I.Vy} kN</tspan>`,{s:12,w:600,c:'var(--ink)'});
   }
-  {const ox=wide?pw+gap:0,oy=wide?0:ph+gap,Lx=Math.max(I.L2,I.N),hd=Math.min(I.ha,1.6*I.hef+120),colH=Math.max(Math.min(I.d*0.9,0.35*Lx),I.st?Math.min(I.hs*1.15,0.6*Lx):0),tpd=Math.max(I.tp,0),tgd=I.grout?I.tg:0;
-   const pad=26,sc=Math.max(0.01,Math.min((pw-pad*2-40)/Lx,(ph-96)/(hd+tpd+colH))),cx=ox+pw/2+10,top=oy+40+colH*sc+tpd*sc+tgd*sc,X=x=>cx+x*sc,Z=z=>top+z*sc,tpp=Math.max(3,tpd*sc),gp=I.grout?Math.max(3,tgd*sc):0;
-   g+=AK.txt(ox+10,oy+20,'Kesit (N doğrultusu)',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
-   g+=`<rect x="${X(-I.L2/2)}" y="${Z(0)}" width="${I.L2*sc}" height="${hd*sc}" fill="var(--conc)" stroke="var(--mut)"/>`;
-   if(hd<I.ha)g+=`<line x1="${X(-I.L2/2)}" y1="${Z(hd)}" x2="${X(I.L2/2)}" y2="${Z(hd)}" stroke="var(--panel)" stroke-width="3" stroke-dasharray="10 6"/>`;
-   const ft=C.f,h=I.hef;
-   if(tension){const xs=C.Tall?[-ft,ft]:[ft];for(const x0 of xs){const sp=1.5*h;
-    g+=`<path d="M${X(Math.max(-I.L2/2,x0-sp))} ${Z(0)}L${X(x0-I.da)} ${Z(h)}L${X(x0+I.da)} ${Z(h)}L${X(Math.min(I.L2/2,x0+sp))} ${Z(0)}" fill="var(--acc)" opacity=".08" stroke="var(--acc)" stroke-dasharray="5 4"/>`}}
-   if(tenR){for(const x0 of xsT){const xl=clipx(x0-0.3*h),xr=clipx(x0+0.3*h),yb=Math.min(hd-cov,1.7*h),rr=(xr-xl)/2*sc;
+  const sec=(ox,oy,pw,ph,ax,leg)=>{const isX=ax==='x',PL=isX?I.N:I.B,PD=isX?I.L2:I.B2,CW=isX?I.d:I.bf,Lx=Math.max(PD,PL),hd=Math.min(I.ha,1.6*I.hef+120),colH=Math.max(Math.min(I.d*0.9,0.35*Lx),isX&&I.st?Math.min(I.hs*1.15,0.6*Lx):0),tpd=Math.max(I.tp,0),tgd=I.grout?I.tg:0;
+   const pad=26,sc=Math.max(0.01,Math.min((pw-pad*2-40)/Lx,(ph-(leg?96:70))/(hd+tpd+colH))),cx=ox+pw/2+10,top=oy+36+colH*sc+tpd*sc+tgd*sc,X=x=>cx+x*sc,Z=z=>top+z*sc,tpp=Math.max(3,tpd*sc),gp=I.grout?Math.max(3,tgd*sc):0;
+   g+=AK.txt(ox+10,oy+20,isX?'Kesit (N doğrultusu, M<tspan font-size="9" dy="3">x</tspan><tspan dy="-3">)</tspan>':'Kesit (B doğrultusu, M<tspan font-size="9" dy="3">y</tspan><tspan dy="-3">)</tspan>',{s:13,w:600,c:'var(--steel)',f:'Barlow'});
+   g+=`<rect x="${X(-PD/2)}" y="${Z(0)}" width="${PD*sc}" height="${hd*sc}" fill="var(--conc)" stroke="var(--mut)"/>`;
+   if(hd<I.ha)g+=`<line x1="${X(-PD/2)}" y1="${Z(hd)}" x2="${X(PD/2)}" y2="${Z(hd)}" stroke="var(--panel)" stroke-width="3" stroke-dasharray="10 6"/>`;
+   const h=I.hef,pos=isX?[-C.f,C.f]:[...new Set(C.anc.map(q=>+q.y.toFixed(3)))].sort((a,b)=>a-b);
+   const tenAt=v=>C.anc.some(q=>q.F>0&&Math.abs((isX?q.x:q.y)-v)<1e-3),Yb=isX?C.Y:C.Yy,Tb=isX?C.T:C.Ty;
+   for(const x0 of pos)if(tenAt(x0)){const sp=1.5*h;
+    g+=`<path d="M${X(Math.max(-PD/2,x0-sp))} ${Z(0)}L${X(x0-I.da)} ${Z(h)}L${X(x0+I.da)} ${Z(h)}L${X(Math.min(PD/2,x0+sp))} ${Z(0)}" fill="var(--acc)" opacity=".08" stroke="var(--acc)" stroke-dasharray="5 4"/>`}
+   if(isX&&tenR){for(const x0 of xsT){const xl=clipx(x0-0.3*h),xr=clipx(x0+0.3*h),yb=Math.min(hd-cov,1.7*h),rr=(xr-xl)/2*sc;
     const hl=Math.max(0,Math.min(8*I.rtd,xl-(-I.L2/2+cov)))*sc,hr=Math.max(0,Math.min(8*I.rtd,I.L2/2-cov-xr))*sc;
     g+=`<path d="M${X(xl)-hl} ${Z(cov)}H${X(xl)}V${Z(yb)-rr}A${rr} ${rr} 0 0 0 ${X(xr)} ${Z(yb)-rr}V${Z(cov)}H${X(xr)+hr}" fill="none" style="stroke:${RB}" stroke-width="3" stroke-linejoin="round"/>`;}}
-   if(shR){const xt=I.vmode==='lug'?0:ft,zz=Math.max(Z(cov+110),C.Y>0?Z(0)+Math.max(10,0.12*hd*sc)+24:0,I.vmode==='lug'?Z(I.hsl)+24:0),xe=X(I.L2/2-cov),rr=7,xb=X(clipx(xt-Math.max(150,0.5*h)));
+   if(isX&&shR){const xt=I.vmode==='lug'?0:C.f,zz=Math.max(Z(cov+110),Yb>0?Z(0)+Math.max(10,0.12*hd*sc)+24:0,I.vmode==='lug'?Z(I.hsl)+24:0),xe=X(I.L2/2-cov),rr=7,xb=X(clipx(xt-Math.max(150,0.5*h)));
     g+=`<path d="M${xb} ${zz}H${xe-rr}A${rr} ${rr} 0 0 1 ${xe-rr} ${zz+2*rr}H${xb}" fill="none" style="stroke:${RB}" stroke-width="3"/>`;}
-   if(C.Y>0){const yl=Math.min(C.Y,I.N),n=Math.max(3,Math.round(yl*sc/14));
-    g+=`<rect x="${X(-I.N/2)}" y="${Z(0)}" width="${yl*sc}" height="${Math.max(10,0.12*hd*sc)}" fill="var(--acc)" opacity=".18"/>`;
-    for(let i=0;i<=n;i++){const xx=X(-I.N/2+yl*i/n);g+=`<line x1="${xx}" y1="${Z(0)+Math.max(10,0.12*hd*sc)}" x2="${xx}" y2="${Z(0)+2}" stroke="var(--acc)" stroke-width="1.2" marker-end="url(#la)"/>`}
-    g+=AK.txt(X(-I.N/2),Z(0)+Math.max(10,0.12*hd*sc)+14,`f<tspan font-size="9" dy="3">p</tspan><tspan dy="-3"> · Y = ${f1(C.Y)}</tspan>`,{s:12,c:'var(--acc)'});}
-   for(const side of [-1,1]){const x0=X(side*ft),ten=(side===1&&C.T>0)||C.Tall,col=ten?'var(--acc)':'var(--bolt)',w=Math.max(2,I.da*sc*0.55);
+   if(Yb>0){const yl=Math.min(Yb,PL),n=Math.max(3,Math.round(yl*sc/14)),hb=Math.max(10,0.12*hd*sc);
+    g+=`<rect x="${X(-PL/2)}" y="${Z(0)}" width="${yl*sc}" height="${hb}" fill="var(--acc)" opacity=".18"/>`;
+    for(let i=0;i<=n;i++){const xx=X(-PL/2+yl*i/n);g+=`<line x1="${xx}" y1="${Z(0)+hb}" x2="${xx}" y2="${Z(0)+2}" stroke="var(--acc)" stroke-width="1.2" marker-end="url(#la)"/>`}
+    g+=AK.txt(X(-PL/2),Z(0)+hb+14,`f<tspan font-size="9" dy="3">p</tspan><tspan dy="-3"> · Y = ${f1(Yb)}</tspan>`,{s:12,c:'var(--acc)'});}
+   for(const x0v of pos){const x0=X(x0v),ten=tenAt(x0v),col=ten?'var(--acc)':'var(--bolt)',w=Math.max(2,I.da*sc*0.55);
     g+=`<rect x="${x0-w/2}" y="${Z(0)-gp-tpp-10}" width="${w}" height="${(h)*sc+tpp+10}" fill="${col}"/><rect x="${x0-w*1.6}" y="${Z(h)-4}" width="${w*3.2}" height="7" fill="${col}"/><rect x="${x0-w*1.5}" y="${Z(0)-gp-tpp-12}" width="${w*3}" height="6" fill="${col}"/>`;
-    if(ten)g+=`<line x1="${x0}" y1="${Z(0)-gp-tpp-16}" x2="${x0}" y2="${Z(0)-gp-tpp-16-Math.min(46,colH*sc*0.8)}" stroke="var(--acc)" stroke-width="3" marker-end="url(#la)"/>`;}
-   if(gp)g+=`<rect x="${X(-I.N/2-Math.min(50,(I.L2-I.N)/2))}" y="${Z(0)-gp}" width="${(I.N+2*Math.min(50,(I.L2-I.N)/2))*sc}" height="${gp}" fill="var(--mut)" opacity=".35"/>`+AK.txt(X(-I.L2/2)-4,Z(0)-gp/2+4,`harç ${I.tg}`,{s:11,a:'end'});
-   if(I.vmode==='lug'){const lw=Math.max(3,I.tl*sc);g+=`<rect x="${X(0)-lw/2}" y="${Z(0)-gp}" width="${lw}" height="${gp+I.hsl*sc}" fill="var(--steel)"/>`+AK.txt(X(0),Z(I.hsl)+14,`kama ${I.bl}×${I.tl}`,{s:11,c:'var(--steel)',a:'middle'});}
-   if(SY.length){const base=Z(0)-gp-tpp,xr=XR(SY[SY.length-1]),hh=Math.min(I.hs,colH*1.1)*sc;for(const sd of [-1,1])g+=`<path d="M${X(sd*xr)} ${base}V${base-hh}L${X(sd*I.N/2)} ${base-0.3*hh}V${base}Z" fill="var(--steel)" opacity=".55" stroke="var(--steel)"/>`;}
-   g+=`<rect x="${X(-I.N/2)}" y="${Z(0)-gp-tpp}" width="${I.N*sc}" height="${tpp}" fill="var(--steel)"/>`;
-   g+=`<rect x="${X(-I.d/2)}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(I.d/2)-I.tf*sc-1}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.tf*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(-I.d/2)}" y="${Z(0)-gp-tpp-colH*sc}" width="${I.d*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".18"/>`;
-   const Tl=C.T>0?`T ${f1(C.T/1e3)} kN`:'';
-   if(Tl)g+=AK.txt(X(ft)+8,Z(0)-gp-tpp-30,Tl,{s:12,w:600,c:'var(--acc)'});
-   g+=AK.dim(X(-I.L2/2)-12,Z(0),X(-I.L2/2)-12,Z(h),'',0,0)+AK.txt(X(-I.L2/2)-16,Z(h/2)+4,`h<tspan font-size="9" dy="3">ef</tspan><tspan dy="-3"> ${I.hef}</tspan>`,{s:12,a:'end'});
+    if(ten)g+=`<line x1="${x0}" y1="${Z(0)-gp-tpp-16}" x2="${x0}" y2="${Z(0)-gp-tpp-16-Math.min(40,colH*sc*0.8)}" stroke="var(--acc)" stroke-width="3" marker-end="url(#la)"/>`;}
+   if(gp)g+=`<rect x="${X(-PL/2-Math.min(50,(PD-PL)/2))}" y="${Z(0)-gp}" width="${(PL+2*Math.min(50,(PD-PL)/2))*sc}" height="${gp}" fill="var(--mut)" opacity=".35"/>`+AK.txt(X(-PD/2)-4,Z(0)-gp/2+4,`harç ${I.tg}`,{s:11,a:'end'});
+   if(I.vmode==='lug'){const lw=Math.max(3,(isX?I.tl:I.bl)*sc);g+=`<rect x="${X(0)-lw/2}" y="${Z(0)-gp}" width="${lw}" height="${gp+I.hsl*sc}" fill="var(--steel)" opacity="${isX?1:.6}"/>`+(isX?AK.txt(X(0),Z(I.hsl)+14,`kama ${I.bl}×${I.tl}`,{s:11,c:'var(--steel)',a:'middle'}):'');}
+   if(isX&&SY.length){const base=Z(0)-gp-tpp,xr=XR(SY[SY.length-1]),hh=Math.min(I.hs,colH*1.1)*sc;for(const sd of [-1,1])g+=`<path d="M${X(sd*xr)} ${base}V${base-hh}L${X(sd*I.N/2)} ${base-0.3*hh}V${base}Z" fill="var(--steel)" opacity=".55" stroke="var(--steel)"/>`;}
+   g+=`<rect x="${X(-PL/2)}" y="${Z(0)-gp-tpp}" width="${PL*sc}" height="${tpp}" fill="var(--steel)"/>`;
+   const fl=I.shp==='I'?I.tf:I.t,cy0=Z(0)-gp-tpp-colH*sc;
+   if(I.shp==='I'&&!isX)g+=`<rect x="${X(-CW/2)}" y="${cy0}" width="${CW*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".5"/><rect x="${X(-I.tw/2)}" y="${cy0}" width="${Math.max(1.5,I.tw*sc)}" height="${colH*sc}" fill="var(--bolt)"/>`;
+   else g+=`<rect x="${X(-CW/2)}" y="${cy0}" width="${fl*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(CW/2)-fl*sc-1}" y="${cy0}" width="${fl*sc+1}" height="${colH*sc}" fill="var(--bolt)"/><rect x="${X(-CW/2)}" y="${cy0}" width="${CW*sc}" height="${colH*sc}" fill="var(--bolt)" opacity=".18"/>`;
+   if(Tb>0){const tp=pos.filter(tenAt),xT=tp.length?Math.max(...tp):pos[pos.length-1];g+=AK.txt(X(xT)+8,Z(0)-gp-tpp-28,`T<tspan font-size="9" dy="3">${ax}</tspan><tspan dy="-3"> ${f1(Tb/1e3)} kN</tspan>`,{s:12,w:600,c:'var(--acc)'});}
+   g+=AK.dim(X(-PD/2)-12,Z(0),X(-PD/2)-12,Z(h),'',0,0)+AK.txt(X(-PD/2)-16,Z(h/2)+4,`h<tspan font-size="9" dy="3">ef</tspan><tspan dy="-3"> ${I.hef}</tspan>`,{s:12,a:'end'});
+   if(!leg)return;
    const items=[];
    if(tenR)items.push([(x,y)=>`<path d="M${x+3} ${y-6}V${y+1}a5 5 0 0 0 10 0V${y-6}" fill="none" style="stroke:${RB}" stroke-width="2.5"/>`,`askı ${I.rtn}Ø${I.rtd} (düşey)`]);
    if(shR)items.push([(x,y)=>`<path d="M${x} ${y-4}H${x+12}a4 4 0 0 1 0 8H${x}" fill="none" style="stroke:${RB}" stroke-width="2.5"/>`,`firkete ${I.rvn} bacak Ø${I.rvd} (yatay)`]);
@@ -428,9 +432,11 @@ AK.init({key:'taban5',
    if(tension)item((x,y)=>`<line x1="${x}" y1="${y}" x2="${x+16}" y2="${y}" stroke="var(--acc)" stroke-dasharray="4 3"/>`,'beton konisi');
    if(I.st)item((x,y)=>`<path d="M${x} ${y+4}V${y-5}L${x+16} ${y+2}V${y+4}Z" fill="var(--steel)" opacity=".6"/>`,`berkitme ${I.hs}×${I.ts}`);
    if(I.grout)item((x,y)=>`<rect x="${x}" y="${y-4}" width="16" height="8" fill="var(--mut)" opacity=".35"/>`,'harç');
-   if(C.Y>0)item((x,y)=>`<rect x="${x}" y="${y-4}" width="16" height="8" fill="var(--acc)" opacity=".25"/>`,'basınç');
+   if(C.Y>0||C.Yy>0)item((x,y)=>`<rect x="${x}" y="${y-4}" width="16" height="8" fill="var(--acc)" opacity=".25"/>`,'basınç');
    for(const [sw,t] of items){const w=26+t.length*6.1;if(lx+w>ox+pw-6&&lx>ox+10){lx=ox+10;ly+=17}g+=sw(lx,ly)+AK.txt(lx+21,ly+4,t,{s:11});lx+=w+8}
-  }
+  };
+  if(wide){const h2=(H-gap)/2;sec(pw+gap,0,pw,h2,'x',false);sec(pw+gap,h2+gap,pw,h2,'y',true)}
+  else{sec(0,ph+gap,pw,ph,'x',false);sec(0,2*(ph+gap),pw,ph,'y',true)}
   s.innerHTML=g;
  }});
 }
