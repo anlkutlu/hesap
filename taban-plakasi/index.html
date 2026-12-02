@@ -94,13 +94,14 @@
       <label><b>Çap</b><select id="da"></select></label>
       <label><b>Malzeme</b><select id="ag"><option value="240,400">4.6</option><option value="300,500">5.6</option><option value="640,800" selected>8.8</option><option value="355,490">S355 çubuk</option></select></label>
       <label><b>N yönünde adet (n<sub>x</sub>)</b><input id="nx" type="number" min="2" max="6" step="1" value="2"></label>
+      <label><b>N yönünde aralık s<sub>x</sub> (mm)</b><input id="sx" type="number" min="0" step="5" placeholder="otomatik"></label>
       <label><b>B yönünde adet (n<sub>y</sub>)</b><input id="nr" type="number" min="1" max="6" step="1" value="2"></label>
       <label><b>B yönünde aralık s<sub>y</sub> (mm)</b><input id="s" type="number" min="0" step="5" value="300"></label>
       <label><b>Plaka kenarına mesafe e<sub>a</sub> (mm)</b><input id="ea" type="number" min="10" step="5" value="50"></label>
       <label><b>Gömme boyu h<sub>ef</sub> (mm)</b><input id="hef" type="number" min="50" step="10" value="400"></label>
       <label><b>Kesmeyi taşıyan</b><select id="vn"><option value="all">Tüm ankrajlar</option><option value="row">Yalnız kenara yakın sıra</option></select></label>
     </div>
-    <p class="hint">Ankrajlar plaka çevresine dizilir: N yönündeki dış sıralar plaka kenarından e<sub>a</sub> içeride, aradakiler eşit aralıklı (s<sub>x</sub> = (N − 2e<sub>a</sub>)/(n<sub>x</sub> − 1)); B yönünde aralık s<sub>y</sub>. Başlı (somunlu) dökme ankraj kabul edilir.</p>
+    <p class="hint">Ankrajlar plaka çevresine dizilir: N yönündeki dış sıralar plaka kenarından e<sub>a</sub> içeride, aradakiler eşit aralıklı (s<sub>x</sub> = (N − 2e<sub>a</sub>)/(n<sub>x</sub> − 1)). s<sub>x</sub> girilirse ankrajlar bu aralıkla plaka ortasına göre simetrik dizilir. B yönünde aralık s<sub>y</sub>. Başlı (somunlu) dökme ankraj kabul edilir.</p>
   </fieldset>
 
   <fieldset><legend>Beton kaide / temel</legend>
@@ -198,7 +199,7 @@ AK.init({key:'taban5',
   return{method:'LRFD',fam,shp,sz:$('sz').selectedOptions[0]?.textContent||'',d:v('dd'),bf:v('bf'),t:tw0,tf:shp!=='I'?tw0:p?p[2]:0.06*v('bf'),tw:shp!=='I'?tw0:p?p[3]:0.035*v('dd'),
    wc:v('wc'),fexx:v('fexx'),brg:$('brg').value==='1',st:+$('st').value,hs:v('hs'),ts:v('ts'),ws:v('ws'),wl:v('wl'),
    N:v('N'),B:v('B'),tp:v('tp'),Fy:v('fy'),P:v('P'),M:Math.abs(v('M')),My:Math.abs(v('My')),V:Math.abs(v('V')),Vy:Math.abs(v('Vy')),vmode:$('vmode').value,
-   da:v('da'),fya,fua,nr:Math.max(1,Math.round(v('nr'))),nx:Math.max(2,Math.round(v('nx'))),s:v('s'),ea:v('ea'),hef:v('hef'),vn:$('vn').value,grout:$('grout').value==='1',tg:$('grout').value==='1'?v('tg'):0,fg:v('fg'),bl:v('bl'),tl:v('tl'),hsl:v('hsl'),fyl:v('fyl'),
+   da:v('da'),fya,fua,nr:Math.max(1,Math.round(v('nr'))),nx:Math.max(2,Math.round(v('nx'))),sx:v('sx'),s:v('s'),ea:v('ea'),hef:v('hef'),vn:$('vn').value,grout:$('grout').value==='1',tg:$('grout').value==='1'?v('tg'):0,fg:v('fg'),bl:v('bl'),tl:v('tl'),hsl:v('hsl'),fyl:v('fyl'),
    fc:v('fc'),cracked:$('cr').value==='1',L2:v('L2'),B2:v('B2'),ha:v('ha'),
    rt:$('rt').value==='1',rtn:v('rtn'),rtd:v('rtd'),rv:$('rv').value==='1',rvn:v('rvn'),rvd:v('rvd'),fyr:v('fyr')}},
  calc:I=>{
@@ -206,7 +207,7 @@ AK.init({key:'taban5',
   const P=I.P*1e3,Mx=I.M*1e6,My=I.My*1e6,Vx=I.V*1e3,Vy=I.Vy*1e3;
   const A1=I.B*I.N,A2=Math.max(A1,I.L2*I.B2),r=Math.min(2,Math.sqrt(A2/A1));
   const fpn=Math.min(0.85*I.fc*r,1.7*I.fc),fpmax=0.65*fpn;
-  const f=I.N/2-I.ea,ym=(nr-1)*I.s/2,sx=2*f/(nx-1);
+  const f=I.sx>0?(nx-1)*I.sx/2:I.N/2-I.ea,ym=(nr-1)*I.s/2,sx=2*f/(nx-1);
   const km=I.shp==='pipe'?0.8:0.95,kn=I.shp==='I'?0.8:I.shp==='box'?0.95:0.8,tc=I.shp==='I'?I.tf:I.t;
   const m=(I.N-km*I.d)/2,n=(I.B-kn*I.bf)/2,np=Math.sqrt(I.d*I.bf)/4;
   function dir(Nd,Bd,Mm,fl,ax){
@@ -352,6 +353,7 @@ AK.init({key:'taban5',
   G.push(['Ankraj kenar mesafesi',Math.min(cx,cy),6*da,'6·d<sub>a</sub>, ACI 17.9','≥'],['Kaide yüksekliği h<sub>a</sub>',I.ha,h0+50,'h<sub>ef</sub> + 50','≥'],['Ankraj–plaka kenarı e<sub>a</sub>',I.ea,1.5*da,'1,5·d<sub>a</sub>','≥']);
   if(I.grout&&I.fg<2*fc)W.push(`Harç dayanımı f<sub>g</sub> = ${I.fg} MPa, önerilen en az 2·f′<sub>c</sub> = ${2*fc} MPa (AISC DG1).`);
   if(I.grout&&I.tg<25)W.push('Harç kalınlığı 25 mm’den az: yerleştirme için genellikle 25–50 mm önerilir.');
+  if(I.sx>0&&2*f>I.N-2*I.ea)W.push('Ankrajlar N yönünde plakaya sığmıyor: (n<sub>x</sub> − 1)·s<sub>x</sub> ≤ N − 2e<sub>a</sub> olmalı.');
   if(nr>1&&(nr-1)*I.s>I.B-2*I.ea)W.push('Ankraj sırası plaka genişliğine sığmıyor: (n<sub>y</sub> − 1)·s<sub>y</sub> ≤ B − 2e<sub>a</sub> olmalı.');
   if(My>0&&nr<2)W.push('M<sub>y</sub> için her sırada en az 2 ankraj gerekir.');
   const mode=DX.mode+(DY?` / y: ${DY.mode}`:'');
@@ -361,7 +363,7 @@ AK.init({key:'taban5',
  },
  summary:I=>[`AISC DG1 / ACI 318-19 Bl.17 / ÇYY 2016 YDKT`,
   `Kolon ${I.fam==='X'?'özel I':I.sz}; plaka ${I.N}×${I.B}×${I.tp} mm, Fy = ${I.Fy} MPa; P = ${I.P} kN, Mx = ${I.M} kNm, My = ${I.My} kNm, Vx = ${I.V} kN, Vy = ${I.Vy} kN`,
-  `Ankraj ${I.nx}×${I.nr} (çevre, ${I.nr===1?I.nx:2*I.nr+2*(I.nx-2)} adet) M${I.da} (fu ${I.fua} MPa), hef = ${I.hef} mm, ea = ${I.ea} mm, s = ${I.s} mm; kaide ${I.L2}×${I.B2}×${I.ha} mm, f'c = ${I.fc} MPa`,
+  `Ankraj ${I.nx}×${I.nr} (çevre, ${I.nr===1?I.nx:2*I.nr+2*(I.nx-2)} adet) M${I.da} (fu ${I.fua} MPa), hef = ${I.hef} mm, ea = ${I.ea} mm, sx = ${I.sx>0?I.sx+' mm':'otomatik'}, sy = ${I.s} mm; kaide ${I.L2}×${I.B2}×${I.ha} mm, f'c = ${I.fc} MPa`,
   `Donatı: çekme ${I.rt?I.rtn+' Ø'+I.rtd:'yok'}, kesme ${I.rv?I.rvn+' bacak Ø'+I.rvd:'yok'}; harç ${I.grout?I.tg+' mm':'yok'}; kolon kaynağı ${I.wc} mm; berkitme ${I.st?`${I.st}×2 adet ${I.hs}×${I.ts}`:'yok'}; kesme aktarımı: ${I.vmode==='lug'?`kayma kaması ${I.bl}×${I.tl}, gömme ${I.hsl} mm`:I.vmode==='fric'?'sürtünme':'ankrajlar'}`],
  draw:(I,C)=>{
   const s=$('sv'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
